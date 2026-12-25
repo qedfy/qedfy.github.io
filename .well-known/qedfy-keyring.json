@@ -1,0 +1,1 @@
+{ "v": "QEDFY-KEYRING-v1", "scheme": "cold_root_key -> active_enclave_key", "active_enclave_key": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660", "note": "The cold root key stays offline and attests the active enclave key. On rotation, a new active key is published here signed by the cold root." }

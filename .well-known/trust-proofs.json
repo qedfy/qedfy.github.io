@@ -7,7 +7,8 @@
       "tee": "Intel TDX on Oasis ROFL",
       "appId": "rofl1qpg3cc5fjs764qjwsp7xcgd9sffmrjh80ggy4lgy",
       "issuerEd25519": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660",
-      "imageSha256": "d7c2e30a4644bd162fd04495401d36f22f85d89e311ae05bc96a59a14999cc3c"
+      "imageSha256": "d7c2e30a4644bd162fd04495401d36f22f85d89e311ae05bc96a59a14999cc3c",
+      "keyring": "https://qedfy.com/.well-known/qedfy-keyring.json"
     },
     "2_ledger": {
       "network": "Base Mainnet (eip155:8453)",
@@ -45,7 +46,8 @@
     "4_browserAgentSurface": {
       "webcryptoVerifier": "https://qedfy.com/#quorum-console",
       "dropToVerify": "https://qedfy.com/verify.html",
-      "webMcpTool": "qedfy_verify_4way_quorum"
+      "webMcpTool": "qedfy_verify_4way_quorum",
+      "webMcpHeartbeatTool": "qedfy_verify_enclave_heartbeat"
     }
   },
   "artifactSha256": {
@@ -55,6 +57,7 @@
     "/qverify.js": "11c10275d3826010dfd457aff3724d545d85728648cac31352a9bd847460fb3a",
     "/.well-known/mcp.json": "a5bdf57402dece563e75267764c5346b8a4ce8768d80451de15115d1af369987",
     "/.well-known/qedfy-passport.json": "cdf9dcff19c8ccd79176ccc7ba47ca9edb28114f14db5bde58961238603318e9",
+    "/.well-known/qedfy-keyring.json": "b0532d01e09fe27755eb7c70b0365a2f4c5919bc66397de6363510f8d61f3339",
     "/.well-known/agent.json": "6e759d714f7f296cc8afdf52fa16ebb2d6f3aa43d6d0a552bdc35840f2e65f8c",
     "/.well-known/x402.json": "296d173e61481f78b31f6aafd4744a1076b924f8443cf3f0919cd2c5a986468a",
     "/receipts/first-check.json": "37869433c1c6a803aa7138d1904fff5a5a0e04c891a003fbed07431c89e498b3",
