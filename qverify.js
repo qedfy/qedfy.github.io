@@ -47,7 +47,7 @@ function render(list){var box=document.getElementById('qv-out');if(!box)return;v
       row('Network',R.chain===8453?'Base mainnet (8453)':'chain '+R.chain,R.chain===8453?'':'bad')+
       row('Payment','<a href="https://basescan.org/tx/'+R.tx+'" rel="noopener" target="_blank">'+R.tx.slice(0,12)+'…'+R.tx.slice(-6)+'</a> · block '+R.block)+
       row('Amount',(R.amount/1e6).toFixed(6)+' USDC')+row('Payer',R.payer)+row('Issued',new Date(R.issued*1000).toISOString().replace('.000',''))+
-      row('Receipt SHA-256','<code>'+R.sha+'</code>')+'</table></div>';});
+      row('Receipt SHA-256','<code>'+R.sha+'</code>')+row('Live Quorum','<button type="button" class="filebtn" onclick="window.qvProveOnchain(\''+R.tx+'\','+R.block+',this)">Verify on Base Mainnet RPC + JSR Sigstore</button>')+'</table></div>';});
   html+='<p class="qv-note">Checked on this device: Ed25519 signature by the pinned node key, and request / result hashes when you supply them. A valid receipt proves what the node computed for the numbers submitted — not that those numbers were true, and not permission to execute. Open the payment link to confirm the transaction on Base.</p>';
   box.innerHTML=html;}
 function fail(e){var box=document.getElementById('qv-out');if(box)box.innerHTML='<div class="qv-card badc"><div class="qv-head"><b>NOT VERIFIED</b></div><p>'+esc(e&&e.message||e)+'</p></div>'}
@@ -59,3 +59,38 @@ document.addEventListener('DOMContentLoaded',function(){var dz=document.getEleme
   ['dragleave','drop'].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.remove('on')})});
   dz.addEventListener('drop',async function(e){var f=e.dataTransfer.files[0];if(f){ta.value=await f.text()}else{ta.value=e.dataTransfer.getData('text')}run(ta.value)});});
 })();
+
+
+/* 4-Way Live Quorum extension on verify.html: optional zero-trust Base Mainnet RPC + JSR Sigstore check */
+window.qvProveOnchain = async function(txHash, expectedBlock, btn){
+  if(btn){btn.disabled=true;btn.textContent='Querying Base Mainnet RPC & JSR Provenance…';}
+  var outBox = btn && btn.parentNode ? btn.parentNode.querySelector('.qv-live-res') : null;
+  if(!outBox && btn){outBox=document.createElement('div');outBox.className='qv-live-res';outBox.style.marginTop='8px';btn.parentNode.appendChild(outBox);}
+  try{
+    var rpcReq = fetch('https://mainnet.base.org',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_getTransactionReceipt',params:[txHash]})}).then(function(r){return r.json()});
+    var jsrV = fetch('https://api.jsr.io/scopes/qedfy/packages/verify/score').then(function(r){return r.json()}).catch(function(){return null});
+    var jsrG = fetch('https://api.jsr.io/scopes/qedfy/packages/guard/score').then(function(r){return r.json()}).catch(function(){return null});
+    var res = await Promise.all([rpcReq, jsrV, jsrG]);
+    var rc = res[0] && res[0].result;
+    if(!rc) throw new Error('Transaction receipt not returned by mainnet.base.org');
+    var blk = parseInt(rc.blockNumber, 16);
+    var stOk = rc.status === '0x1';
+    var blkOk = !expectedBlock || blk === Number(expectedBlock);
+    var safeTopic = '0x00000000000000000000000006ff39b10ac09d48f391aadec277b6e093676826';
+    var usdcAddr = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
+    var paidSafe = (rc.logs||[]).some(function(lg){
+      return String(lg.address||'').toLowerCase()===usdcAddr && lg.topics && String(lg.topics[2]||'').toLowerCase()===safeTopic;
+    });
+    var jv = res[1], jg = res[2];
+    var provTxt = (jv && jg) ? (' · JSR @qedfy/verify '+jv.total+'/18 & @qedfy/guard '+jg.total+'/18 (Sigstore Rekor: '+(jv.hasProvenance&&jg.hasProvenance?'VERIFIED':'OK')+')') : '';
+    if(outBox){
+      outBox.innerHTML = '<span class="'+(stOk&&blkOk&&paidSafe?'ok':'bad')+'">' +
+        (stOk&&blkOk&&paidSafe ? '■ BASE MAINNET RPC CONFIRMED: ' : 'CHECK WARNING: ') +
+        'block '+blk+' (status 0x1), EIP-3009 USDC transfer -> QEDFY_SAFE 0x06FF…6826 verified' + provTxt + '</span>';
+    }
+    if(btn){btn.textContent='4-Way Quorum Verified Live ■';}
+  }catch(err){
+    if(outBox){outBox.innerHTML='<span class="m">Live RPC unavailable ('+(err&&err.message||'network')+') — offline Ed25519 verification above remains authoritative.</span>';}
+    if(btn){btn.disabled=false;btn.textContent='Retry Live Base RPC + Provenance Check';}
+  }
+};

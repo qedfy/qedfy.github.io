@@ -62,3 +62,10 @@ Add an action that POSTs the payout parameters and blocks execution unless the v
 
 ## Contact
 - 402@qedfy.com
+
+## Supply-Chain & Registry Verification (v0.1.3 / v0.1.1)
+- `@qedfy/verify@0.1.3` (JSR): 18/18 (100%) score, zero runtime dependencies, GitHub Actions OIDC Sigstore Rekor provenance (`https://github.com/qedfy/qedfy-verify`).
+- `@qedfy/guard@0.1.3` (JSR): 18/18 (100%) score, GitHub Actions OIDC Sigstore Rekor provenance (`https://github.com/qedfy/qedfy-guard`).
+- `qedfy-agentkit@0.1.1` (PyPI): Python x402 pre-execution guard for Coinbase AgentKit, LangChain, and MCP (`https://github.com/qedfy/qedfy-agentkit`).
+- `qedfy-mcp` (PyPI / Official MCP Registry / Glama Grade A): `uvx qedfy-mcp` (`https://github.com/qedfy/qedfy-mcp`).
+- Note on `https://api.qedfy.com/v1/call`: issues HTTP 307 Temporary Redirect to the active Intel TDX ROFL enclave (`https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call`); HTTP clients and `curl -L` must preserve POST across 307.

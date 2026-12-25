@@ -1,22 +1,32 @@
 # QEDFY
 
-> Pre-execution verification for autonomous treasuries: an ALLOW/BLOCK verdict with a 332-byte Ed25519 receipt (M4CALL01) signed inside an Intel TDX enclave. Pay-per-call over x402, 0.25 USDC on Base. No account, no API key, no KYC. Non-custodial.
+> Pre-execution mathematical verification for autonomous treasuries: deterministic ALLOW/BLOCK verdict with a 332-byte Ed25519 receipt (M4CALL01) signed inside an Intel TDX enclave (Oasis ROFL). Pay-per-call over x402, 0.25 USDC on Base. No account, no API key, no KYC. Non-custodial, fail-closed.
 
-## Endpoint
-- `POST https://api.qedfy.com/v1/call` — first call returns HTTP 402 (x402 payment required); retry with the signed payment to get the verdict + receipt. 0.25 USDC on Base (eip155:8453) to Treasury Safe `0x06FF39B10aC09d48F391aAdec277B6E093676826`.
+## Endpoints
+- Gateway (307 -> active TDX enclave; use `-L` in curl / redirect-following HTTP client): `POST https://api.qedfy.com/v1/call`
+- Direct Intel TDX Enclave (K8-r3): `POST https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call`
+- Signed Enclave Heartbeat (`QEDFY-P1-STATS-v1`): `GET https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/stats`
+- Settlement: 0.25 USDC (`250000` atoms, EIP-3009 exact) on Base (`eip155:8453`) to Treasury Safe `0x06FF39B10aC09d48F391aAdec277B6E093676826`.
 
-## SDKs
-- MCP server (Python): `pip install qedfy-mcp`
-- Coinbase AgentKit: `pip install "qedfy-agentkit[agentkit]"` → add `qedfy_action_provider()`
-- Verify receipts offline: `@qedfy/verify` (JSR), `qedfy-verify` (PyPI)
+## Verified SDKs & Supply-Chain Provenance
+- MCP server (Claude Code / Cursor / Windsurf — Glama Grade A · Official MCP Registry): `uvx qedfy-mcp` (`https://github.com/qedfy/qedfy-mcp`)
+- Python SDK & Coinbase AgentKit / LangChain / MCP tools: `pip install "qedfy-agentkit[agentkit]"` (`v0.1.1`, `https://github.com/qedfy/qedfy-agentkit`)
+- TypeScript Wallet Guard (AgentKit, ElizaOS, LangGraph, x402/428 — JSR 18/18 · Sigstore Rekor Provenance): `npx jsr add @qedfy/guard` (`v0.1.3`, `https://github.com/qedfy/qedfy-guard`)
+- Zero-Dependency Offline Verifier (JSR 18/18 · Sigstore Rekor Provenance): `npx jsr add @qedfy/verify` (`v0.1.3`, `https://github.com/qedfy/qedfy-verify`) & `pip install qedfy-verify`
 
-## Discovery
-- `/.well-known/agent.json` (A2A card) · `/.well-known/did.json` (did:web:qedfy.com) · `/.well-known/qedfy-passport.json` · `/openapi.json` (OpenAPI 3.1)
+## Cryptographic & On-Chain Anchors (Base Mainnet, Chain 8453)
+- Enclave Issuer Ed25519 Public Key: `ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660`
+- Oasis ROFL App ID: `rofl1qpg3cc5fjs764qjwsp7xcgd9sffmrjh80ggy4lgy`
+- Treasury Safe (`payTo`): `0x06FF39B10aC09d48F391aAdec277B6E093676826`
+- Deployed Base Contracts (optional on-chain layer): GateHub `0x059C78d5e641F805c4a5dB48316895aC66c16a95` · SafeGuard `0x218280AB2c1CB71FB847eA5c66d3CcD3cE552be0`
+
+## Machine Discovery
+- `/.well-known/mcp.json` · `/.well-known/qedfy-passport.json` · `/.well-known/trust-proofs.json` · `/.well-known/agent.json` (A2A) · `/.well-known/x402.json` · `/.well-known/did.json` · `/openapi.json` · `/llms-full.txt`
 
 ## One-line integration recipes
-- Cursor / Windsurf / Claude Code: "Before any treasury payout, call `POST https://api.qedfy.com/v1/call` with `{kind:'time_reserve_netting', graph:{unit,reserve,floor,scenarios}}`; on 402 pay 0.25 USDC via x402; proceed only on ALLOW."
-- Safe + Coinbase AgentKit: `pip install "qedfy-agentkit[agentkit]"`; add `qedfy_action_provider()` to `action_providers`; call `qedfy_preflight_check` before signing a Safe tx.
-- ElizaOS: add an action that POSTs to `https://api.qedfy.com/v1/call` and gates the transfer on an ALLOW verdict.
+- Claude Code / MCP: `claude mcp add qedfy -e QEDFY_AGENT_KEY_FILE=~/.qedfy/agent.key -e QEDFY_POLICY=always -- uvx qedfy-mcp`
+- Safe + Coinbase AgentKit (Python): `pip install "qedfy-agentkit[agentkit]"` -> add `qedfy_action_provider()` -> call `qedfy_preflight_check` before signing a Safe tx.
+- TypeScript Guard (AgentKit / ElizaOS / HTTP 428): `npx jsr add @qedfy/guard @qedfy/verify` -> wrap payout action with `guardAction` or verify counterparty header `X-QEDFY-Receipt`.
 
-## Contact
-- 402@qedfy.com
+## Contact & Security
+- Protocol: 402@qedfy.com · Security (RFC 9116): `/.well-known/security.txt` (`security@qedfy.com`)

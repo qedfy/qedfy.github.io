@@ -1,0 +1,36 @@
+{
+  "mcpVersion": "2025-09-29",
+  "name": "io.github.qedfy/qedfy-mcp",
+  "title": "QEDFY Pre-Execution Treasury Guard (Intel TDX \u00b7 x402 \u00b7 Base)",
+  "description": "Deterministic ALLOW/BLOCK pre-execution payout verification with 332-byte Ed25519 receipts (M4CALL01) signed inside an Intel TDX enclave on Oasis ROFL.",
+  "homepage": "https://qedfy.com",
+  "repository": "https://github.com/qedfy/qedfy-mcp",
+  "registry": "https://registry.modelcontextprotocol.io",
+  "quality": {
+    "glamaGrade": "A",
+    "jsrVerifyScore": "18/18",
+    "jsrGuardScore": "18/18",
+    "sigstoreRekorProvenance": true
+  },
+  "install": {
+    "uvx": "uvx qedfy-mcp",
+    "claude_code": "claude mcp add qedfy -e QEDFY_AGENT_KEY_FILE=~/.qedfy/agent.key -e QEDFY_POLICY=always -- uvx qedfy-mcp",
+    "python_agentkit": "pip install \"qedfy-agentkit[agentkit]\"",
+    "typescript_guard": "npx jsr add @qedfy/guard",
+    "typescript_verify": "npx jsr add @qedfy/verify"
+  },
+  "endpoints": {
+    "gateway": "https://api.qedfy.com/v1/call",
+    "enclaveDirect": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call",
+    "enclaveStats": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/stats"
+  },
+  "trustAnchors": {
+    "chainId": 8453,
+    "network": "eip155:8453",
+    "issuerEd25519": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660",
+    "roflAppId": "rofl1qpg3cc5fjs764qjwsp7xcgd9sffmrjh80ggy4lgy",
+    "treasurySafe": "0x06FF39B10aC09d48F391aAdec277B6E093676826",
+    "gateHub": "0x059C78d5e641F805c4a5dB48316895aC66c16a95",
+    "safeGuard": "0x218280AB2c1CB71FB847eA5c66d3CcD3cE552be0"
+  }
+}

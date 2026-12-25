@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://qedfy.com/sitemap.xml
+# AI & Agentic Discovery: https://qedfy.com/llms.txt | https://qedfy.com/.well-known/mcp.json | https://qedfy.com/.well-known/trust-proofs.json

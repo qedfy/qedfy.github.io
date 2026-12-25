@@ -10,7 +10,7 @@
     "url": "https://qedfy.com"
   },
   "contactEmail": "402@qedfy.com",
-  "documentationUrl": "https://qedfy.com/llms.txt",
+  "documentationUrl": "https://qedfy.com/llms-full.txt",
   "capabilities": {
     "streaming": false,
     "pushNotifications": false
@@ -106,5 +106,12 @@
     },
     "kyc": false,
     "custodial": false
+  },
+  "provenance": {
+    "jsrVerify": "https://jsr.io/@qedfy/verify (18/18, Sigstore Rekor)",
+    "jsrGuard": "https://jsr.io/@qedfy/guard (18/18, Sigstore Rekor)",
+    "pypiAgentkit": "https://pypi.org/project/qedfy-agentkit/0.1.1/",
+    "mcpDiscovery": "https://qedfy.com/.well-known/mcp.json",
+    "glamaGrade": "A"
   }
 }

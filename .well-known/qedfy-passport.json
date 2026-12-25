@@ -38,14 +38,26 @@
   },
   "treasury_safe": "0x06FF39B10aC09d48F391aAdec277B6E093676826",
   "verify": {
-    "jsr": "@qedfy/verify",
-    "pypi": "qedfy-verify"
+    "jsr_verify": "@qedfy/verify@0.1.3 (18/18, Sigstore Rekor OIDC Provenance, zero dependencies)",
+    "jsr_guard": "@qedfy/guard@0.1.3 (18/18, Sigstore Rekor OIDC Provenance)",
+    "pypi_verify": "qedfy-verify",
+    "browser": "https://qedfy.com/verify.html"
   },
   "integrations": {
-    "coinbase_agentkit": "qedfy-agentkit (PyPI)",
-    "mcp": "qedfy-mcp (PyPI)"
+    "mcp": "qedfy-mcp (PyPI \u00b7 Official MCP Registry \u00b7 Glama Grade A)",
+    "coinbase_agentkit_py": "qedfy-agentkit@0.1.1 (PyPI \u00b7 github.com/qedfy/qedfy-agentkit)",
+    "typescript_guard": "@qedfy/guard@0.1.3 (JSR \u00b7 Coinbase AgentKit / ElizaOS / LangGraph / HTTP 428)",
+    "skills": "https://github.com/qedfy/skills"
   },
   "kyc": false,
   "custodial": false,
-  "facilitator": "self-settled (node-native, no external facilitator)"
+  "facilitator": "self-settled (node-native, no external facilitator)",
+  "enclave_direct": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app",
+  "repositories": {
+    "org": "https://github.com/qedfy",
+    "verify_ts": "https://github.com/qedfy/qedfy-verify",
+    "guard_ts": "https://github.com/qedfy/qedfy-guard",
+    "agentkit_py": "https://github.com/qedfy/qedfy-agentkit",
+    "mcp_py": "https://github.com/qedfy/qedfy-mcp"
+  }
 }
