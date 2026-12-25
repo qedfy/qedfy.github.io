@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QEDFY terms</title>
+<meta name="description" content="QEDFY terms of use, payments and refunds, and contact.">
+<link rel="canonical" href="https://qedfy.com/terms.html">
+<style>
+:root{--bg:#000;--ink:#f2f2f2;--muted:#a8a8a8;--hair:#2a2a2a;--signal:#C8FF00}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fff;--ink:#111;--muted:#555;--hair:#ddd;--signal:#5a7300}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px 80px}
+a{color:inherit}
+.top{font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--hair);padding-bottom:14px}
+.top a{text-decoration:none}
+.top b{color:var(--signal)}
+h1{font-size:clamp(34px,7vw,56px);line-height:1;letter-spacing:-.04em;margin:42px 0 8px}
+h2{font-size:22px;letter-spacing:-.02em;margin:40px 0 8px;padding-top:18px;border-top:1px solid var(--hair)}
+p,li{color:var(--ink)}
+.muted{color:var(--muted);font-size:14px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+ul{padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="/"><b>■</b> QEDFY</a><span>Terms</span></div>
+<h1>Terms of use</h1>
+<p class="muted">Version 1.1 · 22 December 2026 · Applies to the QEDFY P1 service at <code>https://p8090.m357.opf-mainnet-rofl-35.rofl.app</code> and this website.</p>
+
+<h2>1. What the service is</h2>
+<p>QEDFY checks numbers you supply for three public domains (<code>time_reserve_netting</code>, <code>backing_roots</code>, <code>ledger_conservation</code>) and returns ALLOW or BLOCK with an M4CALL01 receipt signed by the node key <code>ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660</code> inside an Intel TDX enclave on Oasis ROFL.</p>
+<ul>
+<li>A receipt is a signed diagnostic result for the inputs you supplied. It is not permission to execute, not proof of solvency, and not proof that your snapshot is true. The node does not fetch chain state in this version.</li>
+<li>QEDFY does not hold your keys and never moves your funds. Your agent or you decide whether to execute.</li>
+<li>The service is a <strong>limited beta, provided as is and on a best-effort basis</strong>, from a single node. There is no uptime guarantee (SLA). Check <code>halted</code> in the signed <code>/v1/stats</code> before paying.</li>
+<li>Nothing on this site or in a receipt is financial, legal or investment advice.</li>
+</ul>
+
+<h2>2. Payments</h2>
+<ul>
+<li>Payment is per call over x402 (v2, scheme <code>exact</code>) in USDC on Base (<code>eip155:8453</code>) to the Safe <code>0x06FF39B10aC09d48F391aAdec277B6E093676826</code>. The exact amount is stated in the <code>PAYMENT-REQUIRED</code> header of the 402 response; that header is authoritative.</li>
+<li>No account and no API key. You pay from your own wallet; network fees for the authorization are not charged to you.</li>
+<li>Repeating the same request with the same payment and payment-identifier returns the same answer without a second charge.</li>
+</ul>
+
+<h2>3. When you are not charged</h2>
+<ul>
+<li>Any refusal before payment (rate limit, busy, malformed request, halted service) carries <code>"charged": false</code>. Nothing is taken.</li>
+<li><code>202 PAYMENT_PENDING_L2</code> means your payment is being confirmed. Repeat the same request with the same <code>PAYMENT-SIGNATURE</code> and payment-identifier after a few seconds. Do not create a new payment.</li>
+</ul>
+
+<h2>4. Refunds</h2>
+<p>If your payment was included on Base but you did not receive a valid receipt for it within 24 hours (after retrying as described above), write to <a href="mailto:402@qedfy.com">402@qedfy.com</a> with the transaction hash and the payment-identifier. After we confirm on-chain that the payment reached the Safe and that no receipt was issued for it, we refund the same amount in USDC on Base to the paying address. A delivered receipt, ALLOW or BLOCK, is a completed service and is not refunded because of the verdict.</p>
+
+<h2>5. Acceptable use</h2>
+<ul>
+<li>The service is non-custodial and provided AS IS, without an SLA. Compliance with applicable local laws is the sole responsibility of the caller.</li>
+<li>Do not use the service to process funds you have no right to control.</li>
+<li>Do not attack, overload or attempt to bypass the limits of the node. Abuse can be refused without notice.</li>
+<li>Limits per request and per payer are published in <a href="/llms.txt">llms.txt</a> and may change; the live node is authoritative.</li>
+</ul>
+
+<h2>6. Data</h2>
+<p>The node keeps the request hash, payment reference and receipt needed to serve repeats and to account for payments. We do not sell data. Do not send personal data in requests; the service only needs integers.</p>
+
+<h2>7. Changes and contact</h2>
+<p>We may update these terms; the version and date above change when we do. Questions and claims: <a href="mailto:402@qedfy.com">402@qedfy.com</a>. Security reports: <a href="mailto:security@qedfy.com">security@qedfy.com</a> (see <a href="/.well-known/security.txt">security.txt</a>).</p>
+</main>
+</body>
+</html>

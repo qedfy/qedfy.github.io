@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QEDFY in one call</title>
+<meta name="description" content="Check a treasury payout before your agent signs it: one call, 0.25 USDC on Base over x402, signed ALLOW or BLOCK with an offline-verifiable receipt.">
+<link rel="canonical" href="https://qedfy.com/pay.html">
+<style>
+:root{--bg:#000;--ink:#f2f2f2;--muted:#a8a8a8;--hair:#2a2a2a;--panel:#0d0d0d;--signal:#C8FF00;--block:#ff5a4f}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fff;--ink:#111;--muted:#555;--hair:#ddd;--panel:#f5f5f5;--signal:#5a7300;--block:#b3261e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:780px;margin:0 auto;padding:40px 16px 80px}
+a{color:inherit}
+.top{font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--hair);padding-bottom:14px}
+.top a{text-decoration:none}.top b{color:var(--signal)}
+h1{font-size:clamp(34px,7vw,58px);line-height:1;letter-spacing:-.04em;margin:42px 0 14px}
+h2{font-size:22px;letter-spacing:-.02em;margin:44px 0 10px;padding-top:18px;border-top:1px solid var(--hair)}
+.lead{font-size:19px}
+.muted{color:var(--muted);font-size:14px}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.verdict div{border:1px solid var(--hair);padding:14px 16px}
+.verdict b{font:700 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em}
+.b{color:var(--block)}.a{color:var(--signal)}
+pre{background:var(--panel);border:1px solid var(--hair);padding:14px 16px;overflow-x:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0}
+.code{position:relative;margin:10px 0 6px}
+.code pre{padding-right:70px}#req{white-space:pre-wrap;word-break:break-all}
+.code button{position:absolute;top:8px;right:8px;font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--hair);padding:4px 8px;cursor:pointer}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+ol,ul{padding-left:20px}li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-top:1px solid var(--hair);padding:8px 6px;text-align:left;vertical-align:top}
+@media (max-width:560px){.verdict{grid-template-columns:1fr}}
+.qp{border:1px solid var(--signal);padding:18px 16px;margin:26px 0}
+.qp h2{border:0;margin:0 0 6px;padding:0}
+.qp .row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.qp label{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:var(--muted);display:block}
+.qp input{width:100%;font:16px ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px;background:var(--panel);color:var(--ink);border:1px solid var(--hair);margin-top:4px}
+.qp button{font:700 15px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;background:var(--signal);color:#000;border:0;padding:13px 18px;cursor:pointer;width:100%}
+.qp button:disabled{opacity:.5;cursor:wait}
+#qp-log{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);margin-top:12px;overflow-wrap:anywhere}
+#qp-log .qp-err{color:var(--block)}#qp-log .qp-ok{color:var(--signal)}
+#qp-result{margin-top:14px;border-top:1px solid var(--hair);padding-top:12px}
+#qp-verdict{font:800 40px/1 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;letter-spacing:-.02em}
+#qp-dl{display:inline-block;margin-top:10px;font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (max-width:560px){.qp .row{grid-template-columns:1fr}}
+
+.qtabs{display:flex;gap:0;margin:14px 0 4px;border-bottom:1px solid var(--hair);flex-wrap:wrap}.qtabs button{font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;background:transparent;color:var(--muted);border:0;border-bottom:3px solid transparent;padding:10px 12px;cursor:pointer;width:auto}.qp .qtabs button{width:auto;background:transparent;color:var(--muted);padding:10px 12px}.qtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--signal)}.qp .qtabs button[aria-selected=true]{color:var(--ink)}#qp-obl,#ql-ops{width:100%;font:15px ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px;background:var(--panel);color:var(--ink);border:1px solid var(--hair);margin:4px 0}.ql{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:var(--muted);display:block;margin-top:12px}.qp .row:has(#qb-hold){grid-template-columns:repeat(2,1fr)}
+.qx{margin:12px 0}.qx label{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:var(--muted);display:block}.qx-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:4px}.qx-row input{margin:0}.qp .qx-row button{width:auto;padding:10px 14px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--signal)}#qx-out{font-size:14px;margin:6px 0 0;color:var(--muted)}#qx-out.qx-ok{color:var(--signal)}#qx-out.qx-bad{color:var(--block)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="/"><b>■</b> QEDFY</a><span>One call</span></div>
+
+<h1>A hardware stop-switch for agent payouts.</h1>
+<p class="lead">Don't let a bug or a hallucination drain the treasury. Your agent is about to send <b>90,000 USDC</b> from a <b>100,000 USDC</b> reserve that must keep <b>20,000</b>. One call to QEDFY returns a signed <b class="b">BLOCK</b>. Nothing moves. The check costs <b>0.25 USDC</b>.</p>
+<div class="verdict">
+<div><b class="b">BLOCK</b><br>payout 90,000 → 10,000 left, below the 20,000 floor</div>
+<div><b class="a">ALLOW</b><br>payout 30,000 → 70,000 left, above the floor</div>
+</div>
+<p class="muted">Each answer comes with an M4CALL01 receipt: 332 bytes, Ed25519, signed inside an Intel TDX enclave and bound to your exact request and to the payment transaction. You can verify it offline.</p>
+
+<section class="qp" id="check" data-tab="payout">
+<h2>Check before money moves, from your wallet</h2>
+<p class="muted">Rabby or MetaMask, USDC on Base. You sign one 0.25 USDC authorization; the node pays the gas. You get the verdict and a signed receipt file. No account.</p>
+<div class="qtabs" role="tablist" aria-label="What to check">
+<button type="button" role="tab" data-t="payout" aria-selected="true">Payout</button>
+<button type="button" role="tab" data-t="horizon" aria-selected="false">Payout + schedule</button>
+<button type="button" role="tab" data-t="backing" aria-selected="false">Backing chain</button>
+<button type="button" role="tab" data-t="ledger" aria-selected="false">Ledger</button>
+</div>
+<div class="qx" data-show="payout horizon"><label for="qx-addr">FREE · READ A SAFE ON BASE (NO WALLET)</label><div class="qx-row"><input id="qx-addr" placeholder="0x… Safe or treasury address" spellcheck="false" autocomplete="off"><button type="button" id="qx-go">Read balance</button></div><p id="qx-out" role="status" aria-live="polite"></p></div>
+<div class="row" data-show="payout horizon">
+<div><label for="qp-reserve">RESERVE, USDC</label><input id="qp-reserve" inputmode="decimal" value="100000"></div>
+<div><label for="qp-floor">MUST KEEP, USDC</label><input id="qp-floor" inputmode="decimal" value="20000"></div>
+<div><label for="qp-payout">PAYOUT, USDC</label><input id="qp-payout" inputmode="decimal" value="90000"></div>
+</div>
+<div data-show="horizon" hidden><label for="qp-obl" class="ql">SCHEDULE AFTER THE PAYOUT · ONE STEP PER LINE: OUTFLOW, INFLOW (USDC)</label>
+<textarea id="qp-obl" rows="4" spellcheck="false">10000, 5000
+15000, 0
+0, 20000</textarea>
+<p class="muted">One check covers every step under inflows cut by 0%, 10%, 25% and 50%. Up to 99 steps. These are your numbers and your stress levels, not a forecast.</p></div>
+<div class="row" data-show="backing" hidden>
+<div><label for="qb-hold">TREASURY HOLDS, USDC</label><input id="qb-hold" inputmode="decimal" value="1000"></div>
+<div><label for="qb-pool">POOL CAN PASS ON, USDC</label><input id="qb-pool" inputmode="decimal" value="800"></div>
+<div><label for="qb-agent">AGENT CAN RECEIVE, USDC</label><input id="qb-agent" inputmode="decimal" value="700"></div>
+<div><label for="qb-need">AGENT NEEDS, USDC</label><input id="qb-need" inputmode="decimal" value="600"></div>
+</div>
+<p class="muted" data-show="backing" hidden>Treasury → pool → agent. For longer chains and loops use <code>qedfy_guard_backing</code> in qedfy-mcp: loops are caught there for free.</p>
+<div class="row" data-show="ledger" hidden>
+<div style="grid-column:1/-1"><label for="ql-total">POOL TOTAL, USDC</label><input id="ql-total" inputmode="decimal" value="1000"></div>
+</div>
+<div data-show="ledger" hidden><label for="ql-ops" class="ql">LEDGER CONSERVATION · ONE OPERATION PER LINE: reserve ID AMOUNT EXPIRY · settle ID · expire ID · cancel ID · advance TIME</label>
+<textarea id="ql-ops" rows="5" spellcheck="false">reserve ord_alpha_1 400 100
+reserve ord_beta_2 350 200
+settle ord_alpha_1
+advance 250
+expire ord_beta_2</textarea>
+<p class="muted">Check that a shared pool or quota is not pledged twice and never goes negative across a batch before you distribute it. Amounts in USDC; EXPIRY and TIME are integer steps. Up to 512 operations.</p></div>
+<button type="button" id="qp-go">Check for 0.25 USDC</button>
+<script>(function(){var c=document.getElementById("check");function set(t){c.setAttribute("data-tab",t);c.querySelectorAll("[data-t]").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===t)});c.querySelectorAll("[data-show]").forEach(function(e){e.hidden=e.dataset.show.split(" ").indexOf(t)<0});var r=document.getElementById("qp-result");if(r)r.hidden=true;}c.querySelectorAll("[data-t]").forEach(function(b){b.addEventListener("click",function(){set(b.dataset.t)})});if(/^#(payout|horizon|backing|ledger)$/.test(location.hash))set(location.hash.slice(1));})();</script>
+<div id="qp-log" role="status" aria-live="polite"></div>
+<div id="qp-result" hidden><div id="qp-verdict"></div><p id="qp-meaning"></p><p class="muted">Payment: <a id="qp-tx" href="#" rel="noopener"></a></p><a id="qp-dl" href="#">Download receipt (.json) ↓</a></div>
+</section>
+<h2>1. Copy the request</h2>
+<p>Integers in atomic units (USDC: 1 = 0.000001). This is the canonical form, so the receipt hash matches these exact bytes.</p>
+<div class="code"><button type="button" data-copy="req">copy</button><pre id="req">{"graph":{"floor":20000000000,"reserve":100000000000,"scenarios":[[90000000000]],"unit":"USDC_micro"},"kind":"time_reserve_netting"}</pre></div>
+
+<h2>2. Send it</h2>
+<p><b>From an agent (MCP), one line.</b> Point it at a dedicated wallet with a little USDC on Base. No ETH is needed.</p>
+<div class="code"><button type="button" data-copy="mcp">copy</button><pre id="mcp">claude mcp add qedfy -e QEDFY_AGENT_KEY_FILE=~/.qedfy/agent.key -e QEDFY_POLICY=always -- uvx qedfy-mcp</pre></div>
+<p>Then the agent makes one call before any treasury transfer:</p>
+<div class="code"><button type="button" data-copy="tool">copy</button><pre id="tool">qedfy_guard_payout(reserve=100000000000, floor=20000000000, payout=90000000000)
+→ {"decision": "DO_NOT_EXECUTE", "verdict": "BLOCK", "price_paid_usdc": 0.25, "receipt_sha256": "…"}</pre></div>
+<p>It pays automatically only when the node price is within your limit (<code>QEDFY_MAX_PRICE_ATOMS</code>, default 0.25 USDC). There is no second "do you want to buy?" step.</p>
+<p><b>Over plain HTTP (x402).</b> The unpaid request returns <code>402</code> with the exact terms in the <code>PAYMENT-REQUIRED</code> header:</p>
+<div class="code"><button type="button" data-copy="curl">copy</button><pre id="curl">curl -si -X POST https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call \
+  -H 'content-type: application/json' \
+  --data '{"graph":{"floor":20000000000,"reserve":100000000000,"scenarios":[[90000000000]],"unit":"USDC_micro"},"kind":"time_reserve_netting"}'</pre></div>
+<p>Sign an EIP-3009 <code>transferWithAuthorization</code> for that amount, then send the same body again with the <code>PAYMENT-SIGNATURE</code> header (x402 v2, scheme <code>exact</code>, <code>eip155:8453</code>). Any x402 client does this for you.</p>
+
+<h2>3. What you know before you pay</h2>
+<p><code>qedfy_quote</code> (free) returns a decision packet. No verdict is given before payment.</p>
+<pre>{"decision_required": true, "check": "time_reserve_netting",
+ "price_usdc": "0.25", "within_your_max": true,
+ "you_get": "ALLOW or BLOCK + M4CALL01 receipt (332 B, Ed25519, offline-verifiable)",
+ "max_latency_sec": 60, "duplicate_charge": false,
+ "verdict_before_payment": false, "action": "pay_and_verify"}</pre>
+<ul>
+<li>Refusals before payment (busy, rate limit, malformed request) are free and say <code>"charged":false</code>.</li>
+<li>Repeating the same payment returns the same answer. You are never charged twice.</li>
+<li>Check <code>halted</code> in the signed <a href="https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/stats">/v1/stats</a> before paying.</li>
+</ul>
+
+<h2>4. Make it a rule, not a decision</h2>
+<table>
+<tr><th>Policy</th><th><code>QEDFY_POLICY</code></th></tr>
+<tr><td>Always check before a treasury transfer</td><td><code>always</code></td></tr>
+<tr><td>Check payouts above $X (example: above 1,000 USDC)</td><td><code>payouts_above:1000000000</code></td></tr>
+<tr><td>Check anything that brings the reserve within 2× its floor</td><td><code>reserve_floor</code></td></tr>
+</table>
+<p>The flow: intent → required by policy → price within your limit → automatic payment → verified receipt → execute only if your own policy and QEDFY both allow.</p>
+
+<h2>Harden your repo with Claude Code or Cursor</h2>
+<p>Paste this into your coding agent. It is plain text: read it before you run it. Every check it adds is a paid call (0.25 USDC).</p>
+<div class="code"><button type="button" data-copy="prompt">copy</button><pre id="prompt" style="white-space:pre-wrap">You are working in my repository. Add a QEDFY pre-execution check before any code path that moves USDC on Base.
+
+1. Find every place where this code sends a token transfer or a payout (viem / ethers / web3 sendTransaction, writeContract, Safe transaction proposals, payment-bot payouts).
+2. Install the MCP server: claude mcp add qedfy -e QEDFY_AGENT_KEY_FILE=~/.qedfy/agent.key -e QEDFY_POLICY=payouts_above:&lt;atoms&gt; -- uvx qedfy-mcp
+3. Before each payout call qedfy_guard_payout(reserve, floor, payout) in integer USDC atoms (1 USDC = 1000000). For a payout followed by known obligations use qedfy_check_horizon. Before relying on collateral or a chain of guarantees use qedfy_guard_backing. Run qedfy_validate first: it is free and catches inputs the node would refuse. qedfy_check_safe_usdc reads a Safe balance for free.
+4. Each check is a PAID call: 0.25 USDC on Base via x402. Keep the per-call cap QEDFY_MAX_PRICE_ATOMS=250000 and show me where the agent wallet pays it. Do not raise the cap.
+5. Send the payout only when the decision is EXECUTE_IF_YOUR_POLICY_ALLOWS and the M4CALL01 receipt verifies against node key ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660. On DO_NOT_EXECUTE, on any error, or with no valid receipt: do not send.
+6. Store each receipt and pass its SHA-256 as prev_receipt_sha256 in the next request, so the checks form a chain anyone can verify at https://qedfy.com/verify.html.
+7. Do not move private keys, do not add new signers, and show me the full diff before committing.</pre></div>
+<p class="muted">Verify any receipt in your browser: <a href="verify.html">verify.html</a>.</p>
+
+<h2>Guard an agent wallet (TypeScript)</h2>
+<p>A USDC transfer, transferFrom or approve on Base is checked before it is signed: one paid call (0.25 USDC from a separate fee-payer wallet), a verified receipt, and only then the original request. On BLOCK the transaction never reaches the signer. Anything the guard cannot read is blocked by default.</p>
+<div class="code"><button type="button" data-copy="tsi">copy</button><pre id="tsi">npm install github:qedfy/qedfy-guard</pre></div>
+<div class="code"><button type="button" data-copy="tsg">copy</button><pre id="tsg">import { createWalletClient, custom } from &quot;viem&quot;;
+import { base } from &quot;viem/chains&quot;;
+import { privateKeyToAccount } from &quot;viem/accounts&quot;;
+import { createQedfyTransport } from &quot;@qedfy/guard&quot;;
+
+const wallet = createWalletClient({ chain: base, transport: custom(createQedfyTransport({
+  provider: window.ethereum,                                       // the provider your agent signs with
+  feePayer: privateKeyToAccount(process.env.QEDFY_FEE_PAYER_KEY),  // small separate wallet, a little USDC, no ETH
+  floorAtoms: 20_000_000_000n,                                     // keep 20,000 USDC
+})) });</pre></div>
+<p class="muted">Protects honest code from mistakes and prompt injection; an agent with direct access to the key can bypass any client-side wrapper. Not in this version: simulation of arbitrary contract calls, Solana. Source: <a href="https://github.com/qedfy/qedfy-guard">github.com/qedfy/qedfy-guard</a>.</p>
+
+<h2>Accept orders only with a receipt (HTTP 428)</h2>
+<p>On the receiving side, refuse an order unless it carries a valid QEDFY receipt that covers <i>this</i> order. Without one the server answers <code>428 Precondition Required</code> with <code>X-QEDFY-Challenge</code>: the node URL, the price and the <code>expected_req_sha256</code> of the canonical request.</p>
+<div class="code"><button type="button" data-copy="tvi">copy</button><pre id="tvi">npm install github:qedfy/qedfy-verify</pre></div>
+<div class="code"><button type="button" data-copy="tvl">copy</button><pre id="tvl">import { expressRequireQedfyReceipt } from &quot;@qedfy/verify&quot;;
+
+app.post(&quot;/orders&quot;, expressRequireQedfyReceipt({
+  orderFrom: (req) =&gt; req.body,
+  expectedRequest: (o) =&gt; ({ kind: &quot;time_reserve_netting&quot;,
+    graph: { unit: &quot;USDC_micro&quot;, reserve: o.reserve, floor: o.floor, scenarios: [[o.amount]] } }),
+  maxAgeSec: 600,
+}), handler);</pre></div>
+<p class="muted">Paying a 428 automatically on the client side is not part of this version. When it is added it will be off by default, switched on only by your policy and budget, and it will pay only after rebuilding the request from your own order and matching <code>expected_req_sha256</code>. Source: <a href="https://github.com/qedfy/qedfy-verify">github.com/qedfy/qedfy-verify</a>.</p>
+
+<h2>5. A real paid check</h2>
+<p>First paid check on Base mainnet. This was our own test payment, not an outside customer: request <code>{"kind":"time_reserve_netting","graph":{"unit":"token_budget","reserve":100,"floor":10,"scenarios":[[20,-5,30]]}}</code> → <b class="a">ALLOW</b>, 0.25 USDC, transaction <a href="https://basescan.org/tx/0x8d4f13045e7cfa182ce92f0030f123c3d0cb88095405fa8ccd847b31d33154d7"><code>0x8d4f…54d7</code></a> (<a href="/receipts/first-check.json">details</a>).</p>
+
+<h2>What a receipt is not</h2>
+<p>A receipt is a signed result for the numbers you supplied. It is not permission to execute, not proof of solvency, and not proof that the numbers are true. In this version the node does not read chain state. Limited beta: best effort, single node, up to 1,000 USDC of paid calls per day across all payers. See the <a href="/terms.html">terms and refunds</a>.</p>
+<p class="muted">Node key <code>ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660</code> · Safe <code>0x06FF39B10aC09d48F391aAdec277B6E093676826</code> · <a href="/llms.txt">llms.txt</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/verify.html">Verify a receipt</a> · <a href="/terms.html">Terms &amp; refunds</a></p>
+</main>
+<script src="qpay.js"></script>
+<script src="qxray.js"></script>
+<script>
+document.querySelectorAll('button[data-copy]').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.dataset.copy).textContent.split('\n→')[0];try{navigator.clipboard.writeText(t).then(function(){b.textContent='copied';setTimeout(function(){b.textContent='copy'},1200)})}catch(e){}})});
+</script>
+</body>
+</html>

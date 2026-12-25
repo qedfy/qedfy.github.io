@@ -1,0 +1,17 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "QEDFY",
+  "name_for_model": "qedfy",
+  "description_for_human": "Pre-execution treasury check: ALLOW/BLOCK with an Ed25519 TDX receipt. 0.25 USDC on Base via x402.",
+  "description_for_model": "Call POST https://api.qedfy.com/v1/call before moving treasury funds to get an ALLOW/BLOCK verdict with a verifiable Ed25519 receipt. Payment is x402 exact, 0.25 USDC on Base (eip155:8453).",
+  "api": {
+    "type": "openapi",
+    "url": "https://qedfy.com/openapi.json",
+    "is_user_authenticated": false
+  },
+  "auth": {
+    "type": "none"
+  },
+  "contact_email": "402@qedfy.com",
+  "legal_info_url": "https://qedfy.com"
+}

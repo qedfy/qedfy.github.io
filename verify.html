@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify a QEDFY receipt</title>
+<meta name="description" content="Drop a QEDFY receipt (M4CALL01) and check its Ed25519 signature, request and result hashes and receipt chain in your browser. Nothing is uploaded.">
+<link rel="canonical" href="https://qedfy.com/verify.html">
+<style>
+:root{--bg:#000;--ink:#f2f2f2;--muted:#a8a8a8;--hair:#2a2a2a;--panel:#0d0d0d;--signal:#C8FF00;--block:#ff5a4f}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fff;--ink:#111;--muted:#555;--hair:#ddd;--panel:#f5f5f5;--signal:#5a7300;--block:#b3261e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:780px;margin:0 auto;padding:40px 16px 80px}
+a{color:inherit}
+.top{font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--hair);padding-bottom:14px}
+.top a{text-decoration:none}.top b{color:var(--signal)}
+h1{font-size:clamp(34px,7vw,58px);line-height:1;letter-spacing:-.04em;margin:42px 0 14px}
+h2{font-size:22px;letter-spacing:-.02em;margin:44px 0 10px;padding-top:18px;border-top:1px solid var(--hair)}
+.lead{font-size:19px}
+.muted{color:var(--muted);font-size:14px}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.verdict div{border:1px solid var(--hair);padding:14px 16px}
+.verdict b{font:700 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em}
+.b{color:var(--block)}.a{color:var(--signal)}
+pre{background:var(--panel);border:1px solid var(--hair);padding:14px 16px;overflow-x:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0}
+.code{position:relative;margin:10px 0 6px}
+.code pre{padding-right:70px}#req{white-space:pre-wrap;word-break:break-all}
+.code button{position:absolute;top:8px;right:8px;font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--hair);padding:4px 8px;cursor:pointer}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+ol,ul{padding-left:20px}li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-top:1px solid var(--hair);padding:8px 6px;text-align:left;vertical-align:top}
+@media (max-width:560px){.verdict{grid-template-columns:1fr}}
+.qp{border:1px solid var(--signal);padding:18px 16px;margin:26px 0}
+.qp h2{border:0;margin:0 0 6px;padding:0}
+.qp .row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.qp label{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:var(--muted);display:block}
+.qp input{width:100%;font:16px ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px;background:var(--panel);color:var(--ink);border:1px solid var(--hair);margin-top:4px}
+.qp button{font:700 15px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;background:var(--signal);color:#000;border:0;padding:13px 18px;cursor:pointer;width:100%}
+.qp button:disabled{opacity:.5;cursor:wait}
+#qp-log{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);margin-top:12px;overflow-wrap:anywhere}
+#qp-log .qp-err{color:var(--block)}#qp-log .qp-ok{color:var(--signal)}
+#qp-result{margin-top:14px;border-top:1px solid var(--hair);padding-top:12px}
+#qp-verdict{font:800 40px/1 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;letter-spacing:-.02em}
+#qp-dl{display:inline-block;margin-top:10px;font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (max-width:560px){.qp .row{grid-template-columns:1fr}}
+
+
+.drop{border:1px dashed var(--signal);padding:22px 16px;margin:18px 0;text-align:center}
+.drop.on{background:var(--panel)}
+.drop p{margin:0 0 10px}
+#qv-in{width:100%;min-height:120px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--hair);padding:10px;margin:10px 0}
+.qvbtn{font:700 15px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;background:var(--signal);color:#000;border:0;padding:13px 18px;cursor:pointer;width:100%}
+.filebtn{display:inline-block;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--hair);padding:8px 12px;cursor:pointer}
+.filebtn input{display:none}
+.qv-card{border:1px solid var(--hair);margin:16px 0;padding:0 0 4px}.qv-card.good{border-color:var(--signal)}.qv-card.badc{border-color:var(--block)}
+.qv-head{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;font:700 14px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em}
+.qv-card.good .qv-head b{color:var(--signal)}.qv-card.badc .qv-head b{color:var(--block)}
+.qv-card table{font-size:14px}.qv-card th{width:34%;color:var(--muted);font-weight:500}.qv-card td{overflow-wrap:anywhere}.qv-card p{padding:0 14px}
+.ok{color:var(--signal)}.bad{color:var(--block)}.m{color:var(--muted)}
+.qv-note{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="/"><b>■</b> QEDFY</a><span>One call</span></div>
+<h1>Verify a receipt.</h1>
+<p class="lead">Drop a <code>qedfy-receipt-*.json</code>, paste an <code>X-QEDFY-Receipt</code> value or the receipt hex. Your browser checks the Ed25519 signature against the pinned node key, the request and result hashes, and the <code>prev_receipt_sha256</code> chain. Nothing leaves this device.</p>
+<section class="drop" id="qv-drop" aria-label="Receipt drop zone">
+<p><b>Drop a receipt file here</b> or</p>
+<label class="filebtn">Choose file<input type="file" id="qv-file" accept=".json,.txt,application/json,text/plain"></label>
+</section>
+<label for="qv-in" class="muted">Receipt hex, base64, header value, qedfy-receipt JSON, or a JSON array of receipts (chain, oldest first)</label>
+<textarea id="qv-in" spellcheck="false" placeholder="4d2d43414c4c2d7631…  or  {&quot;receipt_hex&quot;: …, &quot;request&quot;: …, &quot;result&quot;: …}"></textarea>
+<button type="button" class="qvbtn" id="qv-go">Verify offline</button>
+<p class="muted">No receipt at hand? Try our first BLOCK: <a href="/receipts/first-block.json" download>first-block.json</a> (first-party test payment) — download it and drop it above.</p>
+<div id="qv-out" role="status" aria-live="polite"></div>
+<h2>What is checked</h2>
+<ul>
+<li><b>Signature.</b> Ed25519 over the first 268 bytes of the 332-byte M4CALL01 frame, by node key <code>ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660</code>.</li>
+<li><b>Request and result.</b> SHA-256 of the exact request and result bytes, when the file carries them.</li>
+<li><b>Chain.</b> For several receipts, each request must carry the SHA-256 of the previous receipt in <code>prev_receipt_sha256</code>.</li>
+<li><b>Payment.</b> Network, amount, payer and the Base transaction; open the transaction link to confirm it on chain.</li>
+</ul>
+<p class="muted">A valid receipt is a signed result for the numbers supplied. It is not permission to execute, not proof of solvency, and not proof that the numbers were true. <a href="pay.html#check">Check a payout</a> · <a href="treasuries.html">Treasuries</a> · <a href="terms.html">Terms &amp; refunds</a></p>
+</main>
+<script src="qverify.js"></script>
+</body>
+</html>

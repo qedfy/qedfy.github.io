@@ -1,0 +1,51 @@
+{
+  "service": "QEDFY",
+  "gateway": "https://api.qedfy.com",
+  "did": "did:web:qedfy.com",
+  "description": "Pre-execution verification for autonomous treasuries: ALLOW/BLOCK verdict with an Ed25519 receipt (M4CALL01, 332 B) signed inside an Intel TDX enclave. Pay-per-call over x402, 0.25 USDC on Base. No account, no API key, no KYC.",
+  "x402": {
+    "x402Version": 2,
+    "resource": "https://api.qedfy.com/v1/call",
+    "method": "POST",
+    "accepts": [
+      {
+        "scheme": "exact",
+        "network": "eip155:8453",
+        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "amount": "250000",
+        "payTo": "0x06FF39B10aC09d48F391aAdec277B6E093676826"
+      }
+    ]
+  },
+  "request_kinds": [
+    "time_reserve_netting",
+    "backing_roots",
+    "ledger_conservation"
+  ],
+  "attestation": {
+    "enclave": "Intel TDX",
+    "network": "eip155:8453",
+    "issuerEd25519": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660",
+    "image_sha256": "d7c2e30a4644bd162fd04495401d36f22f85d89e311ae05bc96a59a14999cc3c"
+  },
+  "onchain": {
+    "network": "eip155:8453",
+    "gateHub": "0x059C78d5e641F805c4a5dB48316895aC66c16a95",
+    "evmSigner": "0x120fd50594802a085acb88b96b7fd76ed9ac8587",
+    "safeGuard": "0x218280AB2c1CB71FB847eA5c66d3CcD3cE552be0",
+    "safeGuardStatus": "deployed; not installed as an active guard on the payTo treasury safe",
+    "payTo": "0x06FF39B10aC09d48F391aAdec277B6E093676826"
+  },
+  "treasury_safe": "0x06FF39B10aC09d48F391aAdec277B6E093676826",
+  "verify": {
+    "jsr": "@qedfy/verify",
+    "pypi": "qedfy-verify"
+  },
+  "integrations": {
+    "coinbase_agentkit": "qedfy-agentkit (PyPI)",
+    "mcp": "qedfy-mcp (PyPI)"
+  },
+  "kyc": false,
+  "custodial": false,
+  "facilitator": "self-settled (node-native, no external facilitator)"
+}

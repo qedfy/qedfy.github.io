@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QEDFY for treasuries</title>
+<meta name="description" content="Self-serve pre-flight checks for treasuries, DAOs and payment bots: pay per check from your wallet today; prepaid packages bound to your wallet address are coming.">
+<link rel="canonical" href="https://qedfy.com/treasuries.html">
+<style>
+:root{--bg:#000;--ink:#f2f2f2;--muted:#a8a8a8;--hair:#2a2a2a;--panel:#0d0d0d;--signal:#C8FF00;--block:#ff5a4f}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fff;--ink:#111;--muted:#555;--hair:#ddd;--panel:#f5f5f5;--signal:#5a7300;--block:#b3261e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 16px 80px}
+a{color:inherit}
+.top{font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--hair);padding-bottom:14px}
+.top a{text-decoration:none}.top b{color:var(--signal)}
+h1{font-size:clamp(34px,7vw,58px);line-height:1;letter-spacing:-.04em;margin:42px 0 14px}
+h2{font-size:22px;letter-spacing:-.02em;margin:44px 0 10px;padding-top:18px;border-top:1px solid var(--hair)}
+.lead{font-size:19px}.muted{color:var(--muted);font-size:14px}
+.cta{display:inline-block;background:var(--signal);color:#000;font-weight:700;text-decoration:none;padding:13px 18px;margin:8px 0}
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.tier{border:1px solid var(--hair);padding:16px}
+.tier.live{border-color:var(--signal)}
+.tier b{display:block;font-size:28px;letter-spacing:-.02em}
+.tier small{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
+.tag{display:inline-block;margin-right:6px;font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;padding:2px 6px;border:1px solid currentColor;margin-bottom:8px}
+.tag.on{color:var(--signal)}.tag.soon{color:var(--muted)}
+.warn{border-left:3px solid var(--block);padding:10px 14px;background:var(--panel);margin:16px 0}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+ol,ul{padding-left:20px}li{margin:5px 0}
+@media (max-width:720px){.tiers{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.tiers{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="/"><b>■</b> QEDFY</a><span>For treasuries</span></div>
+
+<h1>A stop-switch for every payout. Self-serve.</h1>
+<p class="lead">For DAO treasuries, funds, payment and trading bots. Before money leaves, QEDFY checks that the reserve stays above its floor and returns a signed <b>ALLOW</b> or <b>BLOCK</b> from a hardware enclave. No account, no sales call, no contract: your wallet pays, your wallet gets the answer.</p>
+<a class="cta" href="pay.html#check">Check a payout now, 0.25 USDC →</a>
+
+<h2>Plans</h2>
+<div class="tiers">
+<div class="tier live"><span class="tag on">LIVE</span><small>Per check</small><b>0.25 USDC</b><p>Pay from your wallet or your agent (x402). Signed receipt per check.</p></div>
+<div class="tier"><span class="tag soon">PLANNED</span><small>SURGE-PASS</small><b>250 USDC</b><p>Prepaid priority quota: checks drawn without a Base block wait per call.</p></div>
+<div class="tier"><span class="tag soon">PLANNED</span><small>SYNDICATE</small><b>1,000 USDC</b><p>Priority quota for multi-agent treasuries and swarm budgets (V ≤ 100).</p></div>
+<div class="tier"><span class="tag soon">PLANNED</span><small>CLEARING-DESK</small><b>5,000 USDC</b><p>Multi-node treasury and swarm clearing. Requires audit before launch.</p></div>
+</div>
+<div class="warn"><b>Packages are not open yet.</b> Do not send deposits for packages now: they are not credited automatically until packages go live, and this page will say so when they do. Per-check payment works today.</div>
+
+<h2>How packages are planned to work</h2>
+<p class="muted">Draft design. It may change before launch and requires audit; per-check pricing inside packages is not fixed yet.</p>
+<ol>
+<li>Your wallet sends the package amount in USDC on Base to the QEDFY Safe <code>0x06FF39B10aC09d48F391aAdec277B6E093676826</code>.</li>
+<li>The node confirms the deposit on chain and credits a prepaid quota to <b>the same wallet address</b>. Nobody approves it by hand.</li>
+<li>Each check signed by that wallet draws one unit from the quota, instantly, without waiting for a Base block per call.</li>
+<li>Your remaining quota and every receipt are readable by the wallet itself. Nothing to sign up for and nobody to contact.</li>
+</ol>
+
+<h2>Why treasuries use it</h2>
+<ul>
+<li><b>Bugs and hallucinations.</b> An agent that miscalculates is stopped before the payout, not explained after it.</li>
+<li><b>Proof for others.</b> The receipt (M4CALL01, 332 bytes, Ed25519) is bound to the exact request and the payment, and anyone can verify it offline: signers, auditors, counterparties. Pass it in the <code>X-QEDFY-Receipt</code> header.</li>
+<li><b>Policy, not a decision.</b> With <code>qedfy-mcp</code> set <code>QEDFY_POLICY=always</code>, <code>payouts_above:&lt;atoms&gt;</code> or <code>reserve_floor</code>, and every covered payout is checked and paid automatically within your limit.</li>
+</ul>
+
+<h2>What it is not</h2>
+<p>A receipt is a signed result for the numbers supplied. It is not permission to execute, not proof of solvency, and not proof that the numbers are true. In this version the node does not read chain state. An on-chain Safe Guard is planned and requires an audit; it is not live. Limited beta: best effort, single node. See <a href="terms.html">terms and refunds</a>.</p>
+<p class="muted">Node key <code>ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660</code> · <a href="verify.html">Verify a receipt</a> · <a href="pay.html">One-call guide</a> · <a href="llms.txt">llms.txt</a> · <a href="openapi.json">OpenAPI</a></p>
+</main>
+</body>
+</html>

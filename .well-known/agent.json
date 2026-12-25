@@ -1,0 +1,110 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "QEDFY",
+  "description": "Pre-execution verification for autonomous treasuries: ALLOW/BLOCK verdict with a 332-byte Ed25519 receipt (M4CALL01) signed inside an Intel TDX enclave. Pay-per-call over x402, 0.25 USDC on Base. No account, no API key, no KYC. Non-custodial; the service never stores caller data.",
+  "url": "https://api.qedfy.com/v1/call",
+  "preferredTransport": "HTTP+JSON",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "QEDFY",
+    "url": "https://qedfy.com"
+  },
+  "contactEmail": "402@qedfy.com",
+  "documentationUrl": "https://qedfy.com/llms.txt",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "treasury_guard",
+      "name": "Treasury guard",
+      "description": "Pre-execution ALLOW/BLOCK check that a reserve stays above its floor before capital moves. Returns a signed Ed25519 receipt.",
+      "tags": [
+        "treasury",
+        "risk",
+        "pre-execution",
+        "x402"
+      ],
+      "examples": [
+        "{\"kind\":\"time_reserve_netting\",\"graph\":{\"unit\":\"USDC_micro\",\"reserve\":100000000,\"floor\":20000000,\"scenarios\":[[-70000000]]}}"
+      ]
+    },
+    {
+      "id": "pre_trade_risk_audit",
+      "name": "Pre-trade risk audit",
+      "description": "Checks a proposed outflow against reserve/floor and backing invariants before a trade or payout is executed.",
+      "tags": [
+        "risk",
+        "pre-trade",
+        "defi",
+        "x402"
+      ],
+      "examples": [
+        "{\"kind\":\"time_reserve_netting\",\"graph\":{\"unit\":\"USDC_micro\",\"reserve\":100000000,\"floor\":20000000,\"scenarios\":[[-70000000]]}}"
+      ]
+    },
+    {
+      "id": "tdx_attestation",
+      "name": "TDX attestation",
+      "description": "Every verdict is signed inside an Intel TDX enclave; the issuer key and image hash are published for offline verification.",
+      "tags": [
+        "tdx",
+        "attestation",
+        "verifiable"
+      ],
+      "examples": [
+        "{\"verify\":\"https://qedfy.com/.well-known/did.json\"}"
+      ]
+    },
+    {
+      "id": "x402_payment_ready",
+      "name": "x402 payment ready",
+      "description": "Pay-per-call over x402 (exact scheme), 0.25 USDC on Base. No account, no API key, no KYC.",
+      "tags": [
+        "x402",
+        "payments",
+        "base",
+        "usdc"
+      ],
+      "examples": [
+        "{\"network\":\"eip155:8453\",\"asset\":\"USDC\",\"amount\":\"250000\"}"
+      ]
+    }
+  ],
+  "x402": {
+    "x402Version": 2,
+    "resource": "https://api.qedfy.com/v1/call",
+    "method": "POST",
+    "accepts": [
+      {
+        "scheme": "exact",
+        "network": "eip155:8453",
+        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "amount": "250000",
+        "payTo": "0x06FF39B10aC09d48F391aAdec277B6E093676826"
+      }
+    ]
+  },
+  "x_qedfy": {
+    "did": "did:web:qedfy.com",
+    "didDocument": "https://qedfy.com/.well-known/did.json",
+    "passport": "https://qedfy.com/.well-known/qedfy-passport.json",
+    "openapi": "https://qedfy.com/openapi.json",
+    "issuerEd25519": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660",
+    "treasurySafe": "0x06FF39B10aC09d48F391aAdec277B6E093676826",
+    "sdks": {
+      "mcp": "qedfy-mcp (PyPI)",
+      "coinbase_agentkit": "qedfy-agentkit (PyPI)",
+      "verify": "@qedfy/verify (JSR), qedfy-verify (PyPI)"
+    },
+    "kyc": false,
+    "custodial": false
+  }
+}

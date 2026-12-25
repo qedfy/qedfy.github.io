@@ -1,0 +1,29 @@
+{
+  "label": "FIRST-PARTY TEST PAYMENT — owner-controlled funding provenance disclosed; not evidence of independent external demand.",
+  "date": "2026-12-21",
+  "network": "Base mainnet (eip155:8453)",
+  "request": {
+    "kind": "time_reserve_netting",
+    "graph": {
+      "unit": "token_budget",
+      "reserve": 100,
+      "floor": 10,
+      "scenarios": [
+        [
+          20,
+          -5,
+          30
+        ]
+      ]
+    }
+  },
+  "verdict": "ALLOW",
+  "price_usdc": "0.25",
+  "tx": "0x8d4f13045e7cfa182ce92f0030f123c3d0cb88095405fa8ccd847b31d33154d7",
+  "block": 73361791,
+  "payTo": "0x06FF39B10aC09d48F391aAdec277B6E093676826",
+  "issuerEd25519": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660",
+  "receipt": "M4CALL01, 332 bytes, signed by issuer, bound to request hash and to the payment transaction (block number and hash checked against two RPC providers)",
+  "idempotency": "same payment-identifier repeated: same answer, no second charge",
+  "explorer": "https://basescan.org/tx/0x8d4f13045e7cfa182ce92f0030f123c3d0cb88095405fa8ccd847b31d33154d7"
+}

@@ -1,0 +1,64 @@
+# QEDFY — full integration reference
+
+> Pre-execution verification for autonomous treasuries. A paid x402 call returns an ALLOW or BLOCK verdict with a 332-byte Ed25519 receipt (M4CALL01) signed inside an Intel TDX enclave. 0.25 USDC on Base. No account, no API key, no KYC. Non-custodial — the service never stores caller data.
+
+## Why
+Autonomous agents move money. QEDFY gives a verifiable, pre-execution safety check: before a payout, confirm the reserve stays above its floor (and related invariants). A BLOCK means "do not execute".
+
+## Endpoint and payment
+- `POST https://api.qedfy.com/v1/call`
+- Payment: x402 (exact scheme), 0.25 USDC on Base (`eip155:8453`), asset `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, amount `250000` (atomic), payTo `0x06FF39B10aC09d48F391aAdec277B6E093676826`.
+- Flow: POST → `402` with `accepts[]` → sign EIP-3009 USDC authorization → retry with payment → `200` with `m4call01` (receipt) + `result.verdict`.
+
+## Request kinds (public)
+- `time_reserve_netting` — reserve stays above floor across scenarios.
+- `backing_roots` — obligations stay backed by reserves.
+- `ledger_conservation` — a set of balance moves conserves the ledger.
+
+Request shape:
+```json
+{"kind":"time_reserve_netting","graph":{"unit":"USDC_micro","reserve":100000000,"floor":20000000,"scenarios":[[-70000000]]}}
+```
+Response (200):
+```json
+{"m4call01":"<hex>","result":{"verdict":"ALLOW"},"payment":{}}
+```
+
+## Verify a receipt offline
+- JSR: `@qedfy/verify` · PyPI: `qedfy-verify`
+- Issuer Ed25519 public key: `ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660`
+- DID: `did:web:qedfy.com` → `https://qedfy.com/.well-known/did.json`
+
+## SDK recipes
+### Python MCP
+```
+pip install qedfy-mcp
+```
+Exposes paid-check tools; set payer via `QEDFY_AGENT_KEY_FILE` or `QEDFY_AGENT_PRIVATE_KEY`.
+
+### Coinbase AgentKit
+```
+pip install "qedfy-agentkit[agentkit]"
+```
+```python
+from qedfy_agentkit import qedfy_action_provider
+# action_providers=[qedfy_action_provider(), ...]
+```
+Actions: `qedfy_status` (free), `qedfy_preflight_check` (0.25 USDC → ALLOW/BLOCK + receipt).
+
+### AI IDEs (Cursor, Windsurf, Claude Code)
+Add a rule: "Before any treasury payout, call POST https://api.qedfy.com/v1/call; on 402 pay 0.25 USDC via x402; proceed only on ALLOW; keep the receipt."
+
+### Safe
+Gate a Safe transaction on an ALLOW verdict before collecting signatures.
+
+### ElizaOS
+Add an action that POSTs the payout parameters and blocks execution unless the verdict is ALLOW.
+
+## Importable specs
+- OpenAPI 3.1: `https://qedfy.com/openapi.json` (import into Composio, LangChain, n8n, LangFlow)
+- A2A card: `https://qedfy.com/.well-known/agent.json`
+- Legacy plugin manifest: `https://qedfy.com/.well-known/ai-plugin.json`
+
+## Contact
+- 402@qedfy.com
