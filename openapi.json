@@ -14,12 +14,12 @@
   },
   "servers": [
     {
-      "url": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app",
-      "description": "Direct Intel TDX Enclave (HTTP 402 x402 v2)"
+      "url": "https://api.qedfy.com",
+      "description": "Sovereign Edge Gateway (Direct HTTP 402 x402 v1/v2 -> Intel TDX enclave)"
     },
     {
-      "url": "https://api.qedfy.com",
-      "description": "Sovereign Edge Gateway (HTTP 307 -> active TDX enclave)"
+      "url": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app",
+      "description": "Direct Intel TDX Enclave (HTTP 402 x402 v2)"
     }
   ],
   "paths": {

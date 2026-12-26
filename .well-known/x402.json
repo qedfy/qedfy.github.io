@@ -2,7 +2,7 @@
   "x402Version": 2,
   "resources": [
     {
-      "resource": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call",
+      "resource": "https://api.qedfy.com/v1/call",
       "method": "POST",
       "description": "Pre-execution verification: ALLOW/BLOCK with an Ed25519 receipt (M4CALL01, 332 B) from an Intel TDX enclave.",
       "mimeType": "application/json",
@@ -10,9 +10,14 @@
         {
           "scheme": "exact",
           "network": "eip155:8453",
-          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
           "amount": "250000",
-          "payTo": "0x06FF39B10aC09d48F391aAdec277B6E093676826"
+          "payTo": "0x06ff39b10ac09d48f391aadec277b6e093676826",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          }
         }
       ],
       "inputExample": {
@@ -29,9 +34,11 @@
             ]
           ]
         }
-      }
+      },
+      "enclaveDirect": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call"
     }
   ],
   "issuerEd25519": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660",
-  "stats": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/stats"
+  "stats": "https://api.qedfy.com/v1/stats",
+  "enclaveStats": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/stats"
 }
