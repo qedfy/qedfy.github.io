@@ -158,7 +158,7 @@ expire ord_beta_2</textarea>
 
 <h2>Guard an agent wallet (TypeScript)</h2>
 <p>A USDC transfer, transferFrom or approve on Base is checked before it is signed: one paid call (0.25 USDC from a separate fee-payer wallet), a verified receipt, and only then the original request. On BLOCK the transaction never reaches the signer. Anything the guard cannot read is blocked by default.</p>
-<div class="code"><button type="button" data-copy="tsi">copy</button><pre id="tsi">npm install github:qedfy/qedfy-guard</pre></div>
+<div class="code"><button type="button" data-copy="tsi">copy</button><pre id="tsi">npm i @qedfy/guard</pre></div>
 <div class="code"><button type="button" data-copy="tsg">copy</button><pre id="tsg">import { createWalletClient, custom } from &quot;viem&quot;;
 import { base } from &quot;viem/chains&quot;;
 import { privateKeyToAccount } from &quot;viem/accounts&quot;;
@@ -173,7 +173,7 @@ const wallet = createWalletClient({ chain: base, transport: custom(createQedfyTr
 
 <h2>Accept orders only with a receipt (HTTP 428)</h2>
 <p>On the receiving side, refuse an order unless it carries a valid QEDFY receipt that covers <i>this</i> order. Without one the server answers <code>428 Precondition Required</code> with <code>X-QEDFY-Challenge</code>: the node URL, the price and the <code>expected_req_sha256</code> of the canonical request.</p>
-<div class="code"><button type="button" data-copy="tvi">copy</button><pre id="tvi">npm install github:qedfy/qedfy-verify</pre></div>
+<div class="code"><button type="button" data-copy="tvi">copy</button><pre id="tvi">npm i @qedfy/verify</pre></div>
 <div class="code"><button type="button" data-copy="tvl">copy</button><pre id="tvl">import { expressRequireQedfyReceipt } from &quot;@qedfy/verify&quot;;
 
 app.post(&quot;/orders&quot;, expressRequireQedfyReceipt({

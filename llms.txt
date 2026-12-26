@@ -11,8 +11,8 @@
 ## Verified SDKs & Supply-Chain Provenance
 - MCP server (Claude Code / Cursor / Windsurf — Glama Grade A · Official MCP Registry): `uvx qedfy-mcp` (`https://github.com/qedfy/qedfy-mcp`)
 - Python SDK & Coinbase AgentKit / LangChain / MCP tools: `pip install "qedfy-agentkit[agentkit]"` (`v0.1.1`, `https://github.com/qedfy/qedfy-agentkit`)
-- TypeScript Wallet Guard (AgentKit, ElizaOS, LangGraph, x402/428 — JSR 18/18 · Sigstore Rekor Provenance): `npx jsr add @qedfy/guard` (`v0.1.3`, `https://github.com/qedfy/qedfy-guard`)
-- Zero-Dependency Offline Verifier (JSR 18/18 · Sigstore Rekor Provenance): `npx jsr add @qedfy/verify` (`v0.1.3`, `https://github.com/qedfy/qedfy-verify`) & `pip install qedfy-verify`
+- TypeScript Wallet Guard (AgentKit, ElizaOS, LangGraph, x402/428 — JSR 18/18 · Sigstore Rekor Provenance): `npm i @qedfy/guard` (`v0.1.5`, also `npx jsr add @qedfy/guard`, `https://github.com/qedfy/qedfy-guard`)
+- Zero-Dependency Offline Verifier (JSR 18/18 · Sigstore Rekor Provenance): `npm i @qedfy/verify` (`v0.1.5`, also `npx jsr add @qedfy/verify`, `https://github.com/qedfy/qedfy-verify`) & `pip install qedfy-verify`
 
 ## Cryptographic & On-Chain Anchors (Base Mainnet, Chain 8453)
 - Enclave Issuer Ed25519 Public Key: `ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660`
@@ -26,7 +26,7 @@
 ## One-line integration recipes
 - Claude Code / MCP: `claude mcp add qedfy -e QEDFY_AGENT_KEY_FILE=~/.qedfy/agent.key -e QEDFY_POLICY=always -- uvx qedfy-mcp`
 - Safe + Coinbase AgentKit (Python): `pip install "qedfy-agentkit[agentkit]"` -> add `qedfy_action_provider()` -> call `qedfy_preflight_check` before signing a Safe tx.
-- TypeScript Guard (AgentKit / ElizaOS / HTTP 428): `npx jsr add @qedfy/guard @qedfy/verify` -> wrap payout action with `guardAction` or verify counterparty header `X-QEDFY-Receipt`.
+- TypeScript Guard (AgentKit / ElizaOS / HTTP 428): `npm i @qedfy/guard @qedfy/verify` -> wrap payout action with `guardAction` or verify counterparty header `X-QEDFY-Receipt`.
 
 ## Contact & Security
 - Protocol: 402@qedfy.com · Security (RFC 9116): `/.well-known/security.txt` (`security@qedfy.com`)

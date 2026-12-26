@@ -16,8 +16,8 @@
     "uvx": "uvx qedfy-mcp",
     "claude_code": "claude mcp add qedfy -e QEDFY_AGENT_KEY_FILE=~/.qedfy/agent.key -e QEDFY_POLICY=always -- uvx qedfy-mcp",
     "python_agentkit": "pip install \"qedfy-agentkit[agentkit]\"",
-    "typescript_guard": "npx jsr add @qedfy/guard",
-    "typescript_verify": "npx jsr add @qedfy/verify"
+    "typescript_guard": "npm i @qedfy/guard",
+    "typescript_verify": "npm i @qedfy/verify"
   },
   "endpoints": {
     "gateway": "https://api.qedfy.com/v1/call",
