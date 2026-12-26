@@ -116,7 +116,7 @@ expire ord_beta_2</textarea>
 → {"decision": "DO_NOT_EXECUTE", "verdict": "BLOCK", "price_paid_usdc": 0.25, "receipt_sha256": "…"}</pre></div>
 <p>It pays automatically only when the node price is within your limit (<code>QEDFY_MAX_PRICE_ATOMS</code>, default 0.25 USDC). There is no second "do you want to buy?" step.</p>
 <p><b>Over plain HTTP (x402).</b> The unpaid request returns <code>402</code> with the exact terms in the <code>PAYMENT-REQUIRED</code> header:</p>
-<div class="code"><button type="button" data-copy="curl">copy</button><pre id="curl">curl -si -X POST https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call \
+<div class="code"><button type="button" data-copy="curl">copy</button><pre id="curl">curl -si -X POST https://api.qedfy.com/v1/call \
   -H 'content-type: application/json' \
   --data '{"graph":{"floor":20000000000,"reserve":100000000000,"scenarios":[[90000000000]],"unit":"USDC_micro"},"kind":"time_reserve_netting"}'</pre></div>
 <p>Sign an EIP-3009 <code>transferWithAuthorization</code> for that amount, then send the same body again with the <code>PAYMENT-SIGNATURE</code> header (x402 v2, scheme <code>exact</code>, <code>eip155:8453</code>). Any x402 client does this for you.</p>
