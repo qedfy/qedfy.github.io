@@ -30,3 +30,6 @@
 
 ## Contact & Security
 - Protocol: 402@qedfy.com · Security (RFC 9116): `/.well-known/security.txt` (`security@qedfy.com`)
+
+## Interactive 3D Arena & 12-Vector Gauntlet
+- https://qedfy.com/arena.html — 12-vector autonomous treasury failure benchmark (JSON-LD + WebMCP), 2-RPC Base Safe X-Ray, HTTP 428 counterparty turnstile, and offline 332-byte Ed25519 receipt verifier.
