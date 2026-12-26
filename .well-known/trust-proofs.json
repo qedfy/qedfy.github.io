@@ -1,14 +1,18 @@
 {
   "schema": "https://qedfy.com/.well-known/trust-proofs.json",
   "protocol": "QEDFY-M4CALL01",
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "fourWayQuorum": {
     "1_silicon": {
       "tee": "Intel TDX on Oasis ROFL",
       "appId": "rofl1qpg3cc5fjs764qjwsp7xcgd9sffmrjh80ggy4lgy",
       "issuerEd25519": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660",
-      "imageSha256": "d7c2e30a4644bd162fd04495401d36f22f85d89e311ae05bc96a59a14999cc3c",
-      "keyring": "https://qedfy.com/.well-known/qedfy-keyring.json"
+      "imageSha256": "117079069e64b16d76a433229be2915388099731c921a08d4da5412ed6eb24fd",
+      "keyring": "https://qedfy.com/.well-known/qedfy-keyring.json",
+      "enclaveIdentities": [
+        "t7uRt3GQVlzFxmSBsVNxxTwfuT+6JpwcSUEjGr1j1q0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "tNSzct3wFw/5B7KQaUaaessgMxWbQb0cMbYUe8l5RPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      ]
     },
     "2_ledger": {
       "network": "Base Mainnet (eip155:8453)",
@@ -52,15 +56,15 @@
     }
   },
   "artifactSha256": {
-    "/llms.txt": "4c5cbd0c0823f2f4e0f7f3b567cf2cb28781dd1a16dbe9c746020d7e7c2b1ce0",
-    "/llms-full.txt": "154b25ec37e6f1ebc111c3eee3624db0ee10cb49ac6bd476ad5df6101d09979d",
-    "/openapi.json": "75ab149dab0e53c4a526afc14c02e0b289eed1750ac9a0f5b5a1db4ee967bfc6",
+    "/llms.txt": "2abc0a1ee9afbd04e2f315d55794e85c4150628619f82df8eead36aefe744455",
+    "/llms-full.txt": "5de84e4f25ae8becbd59ddf74586ddf6dba965455a33ae6e963cfdb2df0c5c36",
+    "/openapi.json": "5e1f215e1ebe61afcdc9f787f4babd7e6a851e7a7bc698975fa2e6077ade84fe",
     "/qverify.js": "11c10275d3826010dfd457aff3724d545d85728648cac31352a9bd847460fb3a",
     "/.well-known/mcp.json": "a5bdf57402dece563e75267764c5346b8a4ce8768d80451de15115d1af369987",
-    "/.well-known/qedfy-passport.json": "cdf9dcff19c8ccd79176ccc7ba47ca9edb28114f14db5bde58961238603318e9",
+    "/.well-known/qedfy-passport.json": "2e961b01671e774cd60af629e47eeb6f62995aeee5659d68671a72cd9530b728",
     "/.well-known/qedfy-keyring.json": "b0532d01e09fe27755eb7c70b0365a2f4c5919bc66397de6363510f8d61f3339",
     "/.well-known/agent.json": "6e759d714f7f296cc8afdf52fa16ebb2d6f3aa43d6d0a552bdc35840f2e65f8c",
-    "/.well-known/x402.json": "296d173e61481f78b31f6aafd4744a1076b924f8443cf3f0919cd2c5a986468a",
+    "/.well-known/x402.json": "7577c86d1ba39a47c39556a4317ad1add8daa1b26b3f7fbf8d1c884785bc54be",
     "/receipts/first-check.json": "37869433c1c6a803aa7138d1904fff5a5a0e04c891a003fbed07431c89e498b3",
     "/receipts/first-block.json": "23fd0ef3c067856c31337a9175f2a6fb7e8061febea6770067c82f7b1523aee6"
   }

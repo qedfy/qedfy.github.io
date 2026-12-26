@@ -3,8 +3,8 @@
 > Pre-execution mathematical verification for autonomous treasuries: deterministic ALLOW/BLOCK verdict with a 332-byte Ed25519 receipt (M4CALL01) signed inside an Intel TDX enclave (Oasis ROFL). Pay-per-call over x402, 0.25 USDC on Base. No account, no API key, no KYC. Non-custodial, fail-closed.
 
 ## Endpoints
-- Gateway (307 -> active TDX enclave; use `-L` in curl / redirect-following HTTP client): `POST https://api.qedfy.com/v1/call`
-- Direct Intel TDX Enclave (K8-r3): `POST https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call`
+- Gateway (recommended; transparent reverse proxy to the active TDX enclave, accepts x402 v1 `X-PAYMENT` and v2 `PAYMENT-SIGNATURE`): `POST https://api.qedfy.com/v1/call`
+- Direct Intel TDX Enclave (advanced; strict x402 v2 only): `POST https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call`
 - Signed Enclave Heartbeat (`QEDFY-P1-STATS-v1`): `GET https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/stats`
 - Settlement: 0.25 USDC (`250000` atoms, EIP-3009 exact) on Base (`eip155:8453`) to Treasury Safe `0x06FF39B10aC09d48F391aAdec277B6E093676826`.
 
@@ -18,7 +18,7 @@
 - Enclave Issuer Ed25519 Public Key: `ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660`
 - Oasis ROFL App ID: `rofl1qpg3cc5fjs764qjwsp7xcgd9sffmrjh80ggy4lgy`
 - Treasury Safe (`payTo`): `0x06FF39B10aC09d48F391aAdec277B6E093676826`
-- Deployed Base Contracts (optional on-chain layer): GateHub `0x059C78d5e641F805c4a5dB48316895aC66c16a95` · SafeGuard `0x218280AB2c1CB71FB847eA5c66d3CcD3cE552be0`
+- Deployed Base Contracts (optional on-chain layer; unaudited; not active on the treasury Safe): GateHub `0x059C78d5e641F805c4a5dB48316895aC66c16a95` · SafeGuard `0x218280AB2c1CB71FB847eA5c66d3CcD3cE552be0`
 
 ## Machine Discovery
 - `/.well-known/mcp.json` · `/.well-known/qedfy-passport.json` · `/.well-known/trust-proofs.json` · `/.well-known/agent.json` (A2A) · `/.well-known/x402.json` · `/.well-known/did.json` · `/openapi.json` · `/llms-full.txt`
