@@ -47,13 +47,14 @@
       "webcryptoVerifier": "https://qedfy.com/#quorum-console",
       "dropToVerify": "https://qedfy.com/verify.html",
       "webMcpTool": "qedfy_verify_4way_quorum",
-      "webMcpHeartbeatTool": "qedfy_verify_enclave_heartbeat"
+      "webMcpHeartbeatTool": "qedfy_verify_enclave_heartbeat",
+      "agentSkinEndpoint": "https://api.qedfy.com/v1/skin"
     }
   },
   "artifactSha256": {
     "/llms.txt": "4c5cbd0c0823f2f4e0f7f3b567cf2cb28781dd1a16dbe9c746020d7e7c2b1ce0",
     "/llms-full.txt": "154b25ec37e6f1ebc111c3eee3624db0ee10cb49ac6bd476ad5df6101d09979d",
-    "/openapi.json": "6409770f2dda2f82dbe01de5cb9713901ed0efcd92d306c1f533ca2f3c716aa8",
+    "/openapi.json": "75ab149dab0e53c4a526afc14c02e0b289eed1750ac9a0f5b5a1db4ee967bfc6",
     "/qverify.js": "11c10275d3826010dfd457aff3724d545d85728648cac31352a9bd847460fb3a",
     "/.well-known/mcp.json": "a5bdf57402dece563e75267764c5346b8a4ce8768d80451de15115d1af369987",
     "/.well-known/qedfy-passport.json": "cdf9dcff19c8ccd79176ccc7ba47ca9edb28114f14db5bde58961238603318e9",

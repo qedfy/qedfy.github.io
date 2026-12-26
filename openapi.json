@@ -14,7 +14,12 @@
   },
   "servers": [
     {
-      "url": "https://api.qedfy.com"
+      "url": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app",
+      "description": "Direct Intel TDX Enclave (HTTP 402 x402 v2)"
+    },
+    {
+      "url": "https://api.qedfy.com",
+      "description": "Sovereign Edge Gateway (HTTP 307 -> active TDX enclave)"
     }
   ],
   "paths": {
@@ -113,11 +118,11 @@
             "kind": "time_reserve_netting",
             "graph": {
               "unit": "USDC_micro",
-              "reserve": 100000000,
-              "floor": 20000000,
+              "reserve": 100000000000,
+              "floor": 20000000000,
               "scenarios": [
                 [
-                  -70000000
+                  90000000000
                 ]
               ]
             }
