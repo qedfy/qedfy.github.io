@@ -83,6 +83,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-top:1px so
 <li><b>Payment.</b> Network, amount, payer and the Base transaction; open the transaction link to confirm it on chain.</li>
 </ul>
 <p class="muted">A valid receipt is a signed result for the numbers supplied. It is not permission to execute, not proof of solvency, and not proof that the numbers were true. <a href="pay.html#check">Check a payout</a> · <a href="treasuries.html">Treasuries</a> · <a href="terms.html">Terms &amp; refunds</a></p>
+<section class="static-facts" aria-label="QEDFY in brief"><h2>About QEDFY</h2><p>QEDFY returns a deterministic ALLOW / BLOCK verdict before an AI agent moves capital, with a 332-byte M4CALL01 Ed25519 receipt signed inside an Intel TDX enclave (issuer key <code>ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660</code>). One check costs 0.25 USDC over x402 on Base, paid to Treasury Safe <code>0x06FF39B10aC09d48F391aAdec277B6E093676826</code>. API: <code>POST https://api.qedfy.com/v1/call</code>. Tools: <code>uvx qedfy-mcp</code> · <code>npm i @qedfy/guard</code> · <code>npm i @qedfy/verify</code>. <a href="/pay.html">How to pay</a> · <a href="/llms.txt">llms.txt</a></p></section>
 </main>
 <script src="qverify.js"></script>
 </body>

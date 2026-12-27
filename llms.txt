@@ -4,14 +4,28 @@
 
 ## Endpoints
 - Gateway (recommended; transparent reverse proxy to the active TDX enclave, accepts x402 v1 `X-PAYMENT` and v2 `PAYMENT-SIGNATURE`): `POST https://api.qedfy.com/v1/call`
-- Direct Intel TDX Enclave (advanced; strict x402 v2 only): `POST https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call`
+- Direct Intel TDX Enclave (strict x402 v2; payment-identifier required, see below): `POST https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call`
 - Signed Enclave Heartbeat (`QEDFY-P1-STATS-v1`): `GET https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/stats`
 - Settlement: 0.25 USDC (`250000` atoms, EIP-3009 exact) on Base (`eip155:8453`) to Treasury Safe `0x06FF39B10aC09d48F391aAdec277B6E093676826`.
 
 ## Paying correctly (read before signing)
-- Signed once, never twice: sign the EIP-3009 authorization once per request. If the answer is 202 (settling), 502, 503 or 504 (including a gateway 503 that says "charged": false) or the connection drops, re-send the SAME PAYMENT-SIGNATURE header with the same body, to the same URL or to the direct enclave URL. A USDC nonce settles at most once, so the retry cannot charge twice. Never sign a new authorization for a request you already signed.
+- Signed once per attempt: if the answer is 202 (settling), 502, 504 or the connection drops, re-send the SAME PAYMENT-SIGNATURE header with the same body (same URL or the direct enclave URL); a USDC nonce settles at most once, so a retry cannot charge twice. If the answer is 402 with "status": "PAYMENT_REJECTED", that authorization was refused before settlement and is never used: fix the cause (usually the USDC balance on Base), then sign a NEW authorization. If the gateway answers 503 with "charged": false twice in a row, stop retrying the same header: the gateway currently reports enclave refusals as 503. Wait until the first authorization's validBefore has passed (at most 5 minutes), check your USDC balance on Base, then sign a new authorization. After funding a wallet, wait about two minutes before paying, so the enclave's RPC nodes see the balance.
+- Direct enclave URL: its 402 offer declares the x402 payment-identifier extension as required. The gateway adds it for you; when calling the enclave directly with @x402/fetch v2, register it once: client.registerExtension({ key: "payment-identifier", enrichPaymentPayload: async (p) => ({ ...p, extensions: appendPaymentIdentifierToExtensions({ ...(p.extensions || {}) }) }) }) (import { appendPaymentIdentifierToExtensions } from "@x402/extensions/payment-identifier"). Without it the enclave answers 402 PAYMENT_REJECTED (WireError) and nothing is charged.
 - Invalid requests are not charged: if the body fails validation (malformed JSON, duplicate keys, wrong envelope, invalid graph, backing cycle), the node answers 402 PAYMENT_REJECTED before submitting your payment; the signed authorization is never used. Validate for free first with qedfy-mcp `qedfy_validate`.
 - x402 v1 clients: x402-fetch / wrapFetchWithPayment refuse offers above 0.10 USDC by default (maxValue). A QEDFY check costs 0.25 USDC, so pass maxValue of at least 250000n (0.25 USDC in 6-decimal atoms), or the client declines the offer before paying.
+
+## Paying with @x402/fetch v2 (official SDK)
+```js
+import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
+import { ExactEvmScheme } from "@x402/evm";
+import { appendPaymentIdentifierToExtensions } from "@x402/extensions/payment-identifier";
+const client = new x402Client().register("eip155:8453", new ExactEvmScheme(account));
+client.registerExtension({ key: "payment-identifier",   // required by the direct enclave URL
+  enrichPaymentPayload: async (p) => ({ ...p, extensions: appendPaymentIdentifierToExtensions({ ...(p.extensions || {}) }) }) });
+const pay = wrapFetchWithPayment(fetch, client);
+const r = await pay("https://api.qedfy.com/v1/call", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+// the same code works with the direct enclave URL: https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call
+```
 
 ## Verified SDKs & Supply-Chain Provenance
 - MCP server (Claude Code / Cursor / Windsurf — Glama Grade A · Official MCP Registry): `uvx qedfy-mcp` (`https://github.com/qedfy/qedfy-mcp`)
