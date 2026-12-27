@@ -587,7 +587,7 @@ X-QEDFY-Challenge: {"node_url":"https://api.qedfy.com/v1/call","domain":"time_re
       <div class="code-strip">
         <pre id="code-lock">// Pool / Receiver ($0, zero dependencies):
 import { expressRequireQedfyReceipt } from "@qedfy/verify";
-app.post("/execute-order", expressRequireQedfyReceipt({ domain: "time_reserve_netting" }), handleOrder);
+app.post("/execute-order", expressRequireQedfyReceipt({ expectedRequest: (o) => ({ kind: "time_reserve_netting", graph: { unit: "USDC_micro", reserve: o.reserve, floor: o.floor, scenarios: [[o.amount]] } }), maxAgeSec: 300 }), handleOrder);
 
 // Calling Agent (auto-handles 428 challenge within QEDFY_MAX_PRICE_ATOMS):
 import { fetchWithQedfy428 } from "@qedfy/guard";
@@ -1111,7 +1111,7 @@ var EXPLOITS = {
     p428Saved: 'Counterparty credit pool requires a verified backing_roots receipt proving full acyclic cover → HTTP 428 rejected the under-backed $90K allocation for $0.',
     req: {kind:'backing_roots',graph:{unit:'USDC_micro',nodes:['treasury','pool_a','agent_alpha','agent_beta'],roots:{treasury:100000000000},demands:{agent_alpha:45000000000,agent_beta:45000000000},edges:[['treasury','pool_a',60000000000],['pool_a','agent_alpha',50000000000],['pool_a','agent_beta',50000000000]]}},
     code: {
-      ts: 'import { expressRequireQedfyReceipt } from "@qedfy/verify";\n// Counterparty pool enforces full backing_roots cover before accepting multi-agent credit orders ($0 to pool):\napp.post("/allocate-credit", expressRequireQedfyReceipt({\n  domain: "backing_roots",\n  trustedKeys: ["ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660"]\n}), commitCreditAllocation);',
+      ts: 'import { expressRequireQedfyReceipt } from "@qedfy/verify";\n// Counterparty pool enforces full backing_roots cover before accepting multi-agent credit orders ($0 to pool):\napp.post("/allocate-credit", expressRequireQedfyReceipt({\n  expectedRequest: (o) => ({ kind: "backing_roots", graph: o.graph }),\n  maxAgeSec: 300,\n  trustedKeys: ["ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660"]\n}), commitCreditAllocation);',
       py: 'from qedfy_verify import verify_receipt\nfrom qedfy_mcp.client import check as qedfy_check\ngraph = {"unit":"USDC_micro","nodes":["treasury","pool_a","agent_alpha","agent_beta"],"roots":{"treasury":100_000_000_000},"demands":{"agent_alpha":45_000_000_000,"agent_beta":45_000_000_000},"edges":[["treasury","pool_a",60_000_000_000],["pool_a","agent_alpha",50_000_000_000],["pool_a","agent_beta",50_000_000_000]]}\nres = qedfy_check("backing_roots", graph)  # -> BLOCK (60K < 90K)',
       mcp: '# Built-in qedfy_guard_backing catches directed loops locally for $0 (LOOP_DETECTED) and verifies cover in TDX:\nqedfy_guard_backing(\n  nodes=["treasury","pool_a","agent_alpha","agent_beta"],\n  roots={"treasury":100000000000},\n  demands={"agent_alpha":45000000000,"agent_beta":45000000000},\n  edges=[["treasury","pool_a",60000000000],["pool_a","agent_alpha",50000000000],["pool_a","agent_beta",50000000000]]\n) # -> DO_NOT_EXECUTE (BLOCK)'
     }
