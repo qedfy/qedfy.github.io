@@ -110,7 +110,7 @@
   "provenance": {
     "jsrVerify": "https://jsr.io/@qedfy/verify (18/18, Sigstore Rekor)",
     "jsrGuard": "https://jsr.io/@qedfy/guard (18/18, Sigstore Rekor)",
-    "pypiAgentkit": "https://pypi.org/project/qedfy-agentkit/0.1.1/",
+    "pypiAgentkit": "https://pypi.org/project/qedfy-agentkit/0.1.2/",
     "mcpDiscovery": "https://qedfy.com/.well-known/mcp.json",
     "glamaGrade": "A"
   }

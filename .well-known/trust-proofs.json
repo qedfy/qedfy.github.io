@@ -24,21 +24,21 @@
     },
     "3_supplyChain": {
       "@qedfy/verify": {
-        "version": "0.1.3",
+        "version": "0.1.5",
         "registry": "https://jsr.io/@qedfy/verify",
         "score": "18/18",
         "sigstoreRekor": true,
         "runtimeDependencies": 0
       },
       "@qedfy/guard": {
-        "version": "0.1.3",
+        "version": "0.1.6",
         "registry": "https://jsr.io/@qedfy/guard",
         "score": "18/18",
         "sigstoreRekor": true
       },
       "qedfy-agentkit": {
-        "version": "0.1.1",
-        "registry": "https://pypi.org/project/qedfy-agentkit/0.1.1/",
+        "version": "0.1.2",
+        "registry": "https://pypi.org/project/qedfy-agentkit/0.1.2/",
         "repository": "https://github.com/qedfy/qedfy-agentkit"
       },
       "qedfy-mcp": {
@@ -56,16 +56,17 @@
     }
   },
   "artifactSha256": {
-    "/llms.txt": "2abc0a1ee9afbd04e2f315d55794e85c4150628619f82df8eead36aefe744455",
-    "/llms-full.txt": "5de84e4f25ae8becbd59ddf74586ddf6dba965455a33ae6e963cfdb2df0c5c36",
-    "/openapi.json": "5e1f215e1ebe61afcdc9f787f4babd7e6a851e7a7bc698975fa2e6077ade84fe",
+    "/llms.txt": "dc2f5fd62df250bf60f2fbde7bfd4590b59181a52a0018826ed3c283ddaf2ccb",
+    "/llms-full.txt": "c231e23c744912d7889810d134b95b6f7444fdb386c1c6e5149558f8719640ce",
+    "/openapi.json": "bd80a1f39a510c1cd4d02ca7d69f49a0205bf0a7f9cd70b4c68f0a3b74451cc9",
     "/qverify.js": "11c10275d3826010dfd457aff3724d545d85728648cac31352a9bd847460fb3a",
-    "/.well-known/mcp.json": "a5bdf57402dece563e75267764c5346b8a4ce8768d80451de15115d1af369987",
-    "/.well-known/qedfy-passport.json": "2e961b01671e774cd60af629e47eeb6f62995aeee5659d68671a72cd9530b728",
+    "/.well-known/mcp.json": "77e86ebf4948420608de419abd02cc41b98a750dc2dcdde4ca49801650dc54cf",
+    "/.well-known/qedfy-passport.json": "b69fd231731fcc092726e97c646e0974365b81b93e69c6d7a07b5abb5dc5f856",
     "/.well-known/qedfy-keyring.json": "b0532d01e09fe27755eb7c70b0365a2f4c5919bc66397de6363510f8d61f3339",
-    "/.well-known/agent.json": "6e759d714f7f296cc8afdf52fa16ebb2d6f3aa43d6d0a552bdc35840f2e65f8c",
-    "/.well-known/x402.json": "7577c86d1ba39a47c39556a4317ad1add8daa1b26b3f7fbf8d1c884785bc54be",
+    "/.well-known/agent.json": "71fd04c98f28e3a2cb16999808e0ff7389d165eba05d37e78cb242179d2e4e15",
+    "/.well-known/x402.json": "d9a267a87d5170326ee124867ebdba61455dca2657a8cb98698228ec9729faaf",
     "/receipts/first-check.json": "37869433c1c6a803aa7138d1904fff5a5a0e04c891a003fbed07431c89e498b3",
-    "/receipts/first-block.json": "23fd0ef3c067856c31337a9175f2a6fb7e8061febea6770067c82f7b1523aee6"
+    "/receipts/first-block.json": "23fd0ef3c067856c31337a9175f2a6fb7e8061febea6770067c82f7b1523aee6",
+    "/.well-known/gauntlet-12.json": "38c8aca3650cb18d2b42abc11c96fe41c07b4de970917ee4c7680a9d4f8bedf5"
   }
 }

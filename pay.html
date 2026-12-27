@@ -120,6 +120,8 @@ expire ord_beta_2</textarea>
   -H 'content-type: application/json' \
   --data '{"graph":{"floor":20000000000,"reserve":100000000000,"scenarios":[[90000000000]],"unit":"USDC_micro"},"kind":"time_reserve_netting"}'</pre></div>
 <p>Sign an EIP-3009 <code>transferWithAuthorization</code> for that amount, then send the same body again with the <code>PAYMENT-SIGNATURE</code> header (x402 v2, scheme <code>exact</code>, <code>eip155:8453</code>). Any x402 client does this for you.</p>
+<p id="sign-once"><b>Signed once, never twice.</b> After you send a signed <code>PAYMENT-SIGNATURE</code>, an answer of <code>202</code> (settling), <code>502</code>, <code>503</code> or <code>504</code> &mdash; including a gateway <code>503</code> with <code>"charged": false</code> &mdash; or a dropped connection means: re-send the <b>same</b> header with the same body (to the same URL or to the direct enclave <code>https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call</code>). A USDC nonce settles at most once, so the retry cannot charge twice. Never sign a new authorization for the same request.</p>
+<p><b>x402 v1 clients:</b> <code>x402-fetch</code> / <code>wrapFetchWithPayment</code> refuse offers above 0.10 USDC by default. A check costs 0.25 USDC: pass <code>maxValue</code> of at least <code>250000n</code>, or the client declines before paying.</p>
 
 <h2>3. What you know before you pay</h2>
 <p><code>qedfy_quote</code> (free) returns a decision packet. No verdict is given before payment.</p>
@@ -182,7 +184,7 @@ app.post(&quot;/orders&quot;, expressRequireQedfyReceipt({
     graph: { unit: &quot;USDC_micro&quot;, reserve: o.reserve, floor: o.floor, scenarios: [[o.amount]] } }),
   maxAgeSec: 600,
 }), handler);</pre></div>
-<p class="muted">Paying a 428 automatically on the client side is not part of this version. When it is added it will be off by default, switched on only by your policy and budget, and it will pay only after rebuilding the request from your own order and matching <code>expected_req_sha256</code>. Source: <a href="https://github.com/qedfy/qedfy-verify">github.com/qedfy/qedfy-verify</a>.</p>
+<p class="muted">Client-side automatic HTTP 428 passage is available in <code>@qedfy/guard@0.1.6</code> via <code>fetchWithQedfy428</code> (opt-in, sign-once retry: enforces <code>maxPriceAtoms</code> and session call caps, and when <code>expectedRequest</code> is provided, verifies <code>expected_req_sha256</code> against the caller's own order before signing EIP-3009). Source: <a href="https://github.com/qedfy/qedfy-verify">github.com/qedfy/qedfy-verify</a>.</p>
 
 <h2>5. A real paid check</h2>
 <p>First paid check on Base mainnet. This was our own test payment, not an outside customer: request <code>{"kind":"time_reserve_netting","graph":{"unit":"token_budget","reserve":100,"floor":10,"scenarios":[[20,-5,30]]}}</code> → <b class="a">ALLOW</b>, 0.25 USDC, transaction <a href="https://basescan.org/tx/0x8d4f13045e7cfa182ce92f0030f123c3d0cb88095405fa8ccd847b31d33154d7"><code>0x8d4f…54d7</code></a> (<a href="/receipts/first-check.json">details</a>).</p>
@@ -190,6 +192,46 @@ app.post(&quot;/orders&quot;, expressRequireQedfyReceipt({
 <h2>What a receipt is not</h2>
 <p>A receipt is a signed result for the numbers you supplied. It is not permission to execute, not proof of solvency, and not proof that the numbers are true. In this version the node does not read chain state. Limited beta: best effort, single node, up to 1,000 USDC of paid calls per day across all payers. See the <a href="/terms.html">terms and refunds</a>.</p>
 <p class="muted">Node key <code>ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660</code> · Safe <code>0x06FF39B10aC09d48F391aAdec277B6E093676826</code> · <a href="/llms.txt">llms.txt</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/verify.html">Verify a receipt</a> · <a href="/terms.html">Terms &amp; refunds</a></p>
+
+<section id="http-428-recipes" style="margin:28px 0;padding:18px;border:1px solid rgba(127,127,127,0.3)">
+  <p style="margin:0 0 6px;font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.75">HTTP 428 COUNTERPARTY TURNSTILE · TWO ROLES</p>
+  <h2 style="margin:0 0 10px;font-size:20px;letter-spacing:-.02em">1. Put a receipt lock on your endpoint for $0 · 2. Pass the lock from your agent</h2>
+  <p style="margin:0 0 14px;font-size:13.5px;line-height:1.5;opacity:.88">A receiving pool, API or escrow builds the expected request from <b>its own</b> reserve and floor plus the amount in the incoming order, and verifies the 332-byte <code>M4CALL01</code> receipt offline for <b>$0</b> (no network call). A calling agent with <code>@qedfy/guard</code> pays <b>0.25 USDC</b> on Base for exactly the request in the challenge (EIP-3009 signed once, 0 ETH gas), within its own price and call caps.</p>
+
+  <p style="margin:12px 0 4px;font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace">ROLE 1A · EXPRESS RECEIVER LOCK ($0 · npm i @qedfy/verify@0.1.5)</p>
+  <pre style="margin:0 0 12px;padding:11px;overflow-x:auto;border:1px solid rgba(127,127,127,0.25);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace"><code>import express from "express";
+import { expressRequireQedfyReceipt } from "@qedfy/verify";
+const app = express(); app.use(express.json());
+const lock = expressRequireQedfyReceipt({
+  orderFrom: (req) =&gt; req.body,
+  expectedRequest: (order) =&gt; ({ kind: "time_reserve_netting", graph: { unit: "USDC_micro", reserve: POOL_RESERVE_MICRO, floor: POOL_FLOOR_MICRO, scenarios: [[Number(order.amountMicro)]] } }),
+});
+app.post("/execute-order", lock, (req, res) =&gt; res.json({ ok: true }));   // no valid ALLOW for this order -&gt; 428 + X-QEDFY-Challenge</code></pre>
+
+  <p style="margin:12px 0 4px;font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace">ROLE 1B · FASTAPI RECEIVER CHECK ($0 · pip install qedfy-verify)</p>
+  <pre style="margin:0 0 6px;padding:11px;overflow-x:auto;border:1px solid rgba(127,127,127,0.25);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace"><code>import hashlib
+from fastapi import Header, HTTPException
+from qedfy_verify import verify_qedfy_header, canonical
+def require_receipt(amount_micro: int, x_qedfy_receipt: str | None = Header(default=None)):
+    expected = {"kind": "time_reserve_netting", "graph": {"unit": "USDC_micro", "reserve": POOL_RESERVE_MICRO, "floor": POOL_FLOOR_MICRO, "scenarios": [[int(amount_micro)]]}}
+    chk = verify_qedfy_header(x_qedfy_receipt or "", expected_req_sha256=hashlib.sha256(canonical(expected).encode()).hexdigest())
+    if not (chk.valid and chk.verdict == "ALLOW"):
+        raise HTTPException(428, detail="valid ALLOW X-QEDFY-Receipt for this order required")</code></pre>
+  <p style="margin:0 0 12px;font-size:12.5px;opacity:.8">This Python check accepts or refuses. For agents to pass it automatically, the 428 response must also carry an <code>X-QEDFY-Challenge</code> header (node URL, price, <code>canonical_request</code>, <code>expected_req_sha256</code>) — the Express lock above sends it for you.</p>
+
+  <p style="margin:12px 0 4px;font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace">ROLE 2A · CALLING AGENT PASSES THE 428 LOCK (0.25 USDC · npm i @qedfy/guard@0.1.6)</p>
+  <pre style="margin:0 0 12px;padding:11px;overflow-x:auto;border:1px solid rgba(127,127,127,0.25);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace"><code>import { fetchWithQedfy428 } from "@qedfy/guard";
+const res = await fetchWithQedfy428("https://pool.example/execute-order",
+  { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ amountMicro: 30_000_000_000 }) },
+  { feePayer, maxPriceAtoms: 250_000, maxPaidCalls: 4 });   // pays only if canonical_request hashes to expected_req_sha256; on BLOCK it throws and never replays</code></pre>
+  <p style="margin:0 0 12px;font-size:12.5px;opacity:.8">If the receiver publishes its reserve/floor policy, also pass <code>expectedRequest: (order) =&gt; ({ ... })</code> to pay only when the challenge equals the request you rebuild yourself.</p>
+
+  <p style="margin:12px 0 4px;font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace">ROLE 2B · PRE-SIGN PAYOUT GUARD IN CLAUDE CODE / CURSOR (MCP · qedfy-mcp 0.1.10)</p>
+  <pre style="margin:0;padding:11px;overflow-x:auto;border:1px solid rgba(127,127,127,0.25);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace"><code>claude mcp add qedfy -e QEDFY_POLICY=always -e QEDFY_AGENT_KEY_FILE=~/.qedfy/agent.key -- uvx qedfy-mcp
+# qedfy_guard_payout(reserve, floor, payout) -&gt; EXECUTE_IF_YOUR_POLICY_ALLOWS | DO_NOT_EXECUTE
+# Interactive pool, HTTP 428 and 12-vector gauntlet: https://qedfy.com/arena.html</code></pre>
+</section>
+
 </main>
 <script src="qpay.js"></script>
 <script src="qxray.js"></script>

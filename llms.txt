@@ -8,10 +8,14 @@
 - Signed Enclave Heartbeat (`QEDFY-P1-STATS-v1`): `GET https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/stats`
 - Settlement: 0.25 USDC (`250000` atoms, EIP-3009 exact) on Base (`eip155:8453`) to Treasury Safe `0x06FF39B10aC09d48F391aAdec277B6E093676826`.
 
+## Paying correctly (read before signing)
+- Signed once, never twice: sign the EIP-3009 authorization once per request. If the answer is 202 (settling), 502, 503 or 504 (including a gateway 503 that says "charged": false) or the connection drops, re-send the SAME PAYMENT-SIGNATURE header with the same body, to the same URL or to the direct enclave URL. A USDC nonce settles at most once, so the retry cannot charge twice. Never sign a new authorization for a request you already signed.
+- x402 v1 clients: x402-fetch / wrapFetchWithPayment refuse offers above 0.10 USDC by default (maxValue). A QEDFY check costs 0.25 USDC, so pass maxValue of at least 250000n (0.25 USDC in 6-decimal atoms), or the client declines the offer before paying.
+
 ## Verified SDKs & Supply-Chain Provenance
 - MCP server (Claude Code / Cursor / Windsurf — Glama Grade A · Official MCP Registry): `uvx qedfy-mcp` (`https://github.com/qedfy/qedfy-mcp`)
-- Python SDK & Coinbase AgentKit / LangChain / MCP tools: `pip install "qedfy-agentkit[agentkit]"` (`v0.1.1`, `https://github.com/qedfy/qedfy-agentkit`)
-- TypeScript Wallet Guard (AgentKit, ElizaOS, LangGraph, x402/428 — JSR 18/18 · Sigstore Rekor Provenance): `npm i @qedfy/guard` (`v0.1.5`, also `npx jsr add @qedfy/guard`, `https://github.com/qedfy/qedfy-guard`)
+- Python SDK & Coinbase AgentKit / LangChain / MCP tools: `pip install "qedfy-agentkit[agentkit]"` (`v0.1.2`, `https://github.com/qedfy/qedfy-agentkit`)
+- TypeScript Wallet Guard (AgentKit, ElizaOS, LangGraph, x402/428 — JSR 18/18 · Sigstore Rekor Provenance): `npm i @qedfy/guard` (`v0.1.6`, also `npx jsr add @qedfy/guard`, `https://github.com/qedfy/qedfy-guard`)
 - Zero-Dependency Offline Verifier (JSR 18/18 · Sigstore Rekor Provenance): `npm i @qedfy/verify` (`v0.1.5`, also `npx jsr add @qedfy/verify`, `https://github.com/qedfy/qedfy-verify`) & `pip install qedfy-verify`
 
 ## Cryptographic & On-Chain Anchors (Base Mainnet, Chain 8453)
@@ -26,7 +30,7 @@
 ## One-line integration recipes
 - Claude Code / MCP: `claude mcp add qedfy -e QEDFY_AGENT_KEY_FILE=~/.qedfy/agent.key -e QEDFY_POLICY=always -- uvx qedfy-mcp`
 - Safe + Coinbase AgentKit (Python): `pip install "qedfy-agentkit[agentkit]"` -> add `qedfy_action_provider()` -> call `qedfy_preflight_check` before signing a Safe tx.
-- TypeScript Guard (AgentKit / ElizaOS / HTTP 428): `npm i @qedfy/guard @qedfy/verify` -> wrap payout action with `guardAction` or verify counterparty header `X-QEDFY-Receipt`.
+- TypeScript Guard (AgentKit / ElizaOS / HTTP 428): `npm i @qedfy/guard @qedfy/verify` -> wrap payout action with `withQedfyGuard / guardedPayout` or verify counterparty header `X-QEDFY-Receipt`.
 
 ## Contact & Security
 - Protocol: 402@qedfy.com · Security (RFC 9116): `/.well-known/security.txt` (`security@qedfy.com`)

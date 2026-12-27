@@ -13,5 +13,23 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 Sitemap: https://qedfy.com/sitemap.xml
 # AI & Agentic Discovery: https://qedfy.com/llms.txt | https://qedfy.com/.well-known/mcp.json | https://qedfy.com/.well-known/trust-proofs.json

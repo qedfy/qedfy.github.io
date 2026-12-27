@@ -3,13 +3,17 @@
   "info": {
     "title": "QEDFY Pre-Execution Verification",
     "version": "1.0.0",
-    "description": "Pre-execution ALLOW/BLOCK verdict for autonomous treasuries, with a 332-byte Ed25519 receipt (M4CALL01) signed inside an Intel TDX enclave. Pay-per-call over x402, 0.25 USDC on Base. No account, no API key, no KYC.",
+    "description": "Pre-execution ALLOW/BLOCK verdict for autonomous treasuries, with a 332-byte Ed25519 receipt (M4CALL01) signed inside an Intel TDX enclave. Pay-per-call over x402, 0.25 USDC on Base. No account, no API key, no KYC. Signed once, never twice: sign the EIP-3009 authorization once per request. If the answer is 202 (settling), 502, 503 or 504 (including a gateway 503 that says \"charged\": false) or the connection drops, re-send the SAME PAYMENT-SIGNATURE header with the same body, to the same URL or to the direct enclave URL. A USDC nonce settles at most once, so the retry cannot charge twice. Never sign a new authorization for a request you already signed. x402 v1 clients: x402-fetch / wrapFetchWithPayment refuse offers above 0.10 USDC by default (maxValue). A QEDFY check costs 0.25 USDC, so pass maxValue of at least 250000n (0.25 USDC in 6-decimal atoms), or the client declines the offer before paying.",
     "contact": {
       "email": "402@qedfy.com",
       "url": "https://qedfy.com"
     },
     "license": {
       "name": "Proprietary"
+    },
+    "x-qedfy-payment-rules": {
+      "signOnce": "Signed once, never twice: sign the EIP-3009 authorization once per request. If the answer is 202 (settling), 502, 503 or 504 (including a gateway 503 that says \"charged\": false) or the connection drops, re-send the SAME PAYMENT-SIGNATURE header with the same body, to the same URL or to the direct enclave URL. A USDC nonce settles at most once, so the retry cannot charge twice. Never sign a new authorization for a request you already signed.",
+      "x402v1MaxValue": "x402 v1 clients: x402-fetch / wrapFetchWithPayment refuse offers above 0.10 USDC by default (maxValue). A QEDFY check costs 0.25 USDC, so pass maxValue of at least 250000n (0.25 USDC in 6-decimal atoms), or the client declines the offer before paying."
     }
   },
   "servers": [

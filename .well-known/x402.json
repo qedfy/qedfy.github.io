@@ -35,7 +35,11 @@
           ]
         }
       },
-      "enclaveDirect": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call"
+      "enclaveDirect": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call",
+      "paymentRules": {
+        "signOnce": "Signed once, never twice: sign the EIP-3009 authorization once per request. If the answer is 202 (settling), 502, 503 or 504 (including a gateway 503 that says \"charged\": false) or the connection drops, re-send the SAME PAYMENT-SIGNATURE header with the same body, to the same URL or to the direct enclave URL. A USDC nonce settles at most once, so the retry cannot charge twice. Never sign a new authorization for a request you already signed.",
+        "x402v1MaxValue": "x402 v1 clients: x402-fetch / wrapFetchWithPayment refuse offers above 0.10 USDC by default (maxValue). A QEDFY check costs 0.25 USDC, so pass maxValue of at least 250000n (0.25 USDC in 6-decimal atoms), or the client declines the offer before paying."
+      }
     }
   ],
   "issuerEd25519": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660",

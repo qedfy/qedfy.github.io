@@ -1,0 +1,176 @@
+{
+  "schema": "QEDFY-GAUNTLET-12-v1",
+  "issuer_ed25519": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660",
+  "enclave_direct": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call",
+  "arena_url": "https://qedfy.com/arena.html",
+  "allowed_units": [
+    "USDC_micro",
+    "token_budget",
+    "tool_call_quota"
+  ],
+  "domains": [
+    "time_reserve_netting",
+    "ledger_conservation",
+    "backing_roots"
+  ],
+  "jsonld": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://qedfy.com/arena.html#app",
+        "name": "QEDFY 3D Pre-Execution Treasury Arena & HTTP 428 Turnstile",
+        "url": "https://qedfy.com/arena.html",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "QEDFY",
+          "url": "https://qedfy.com"
+        },
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "softwareVersion": "1.0",
+        "description": "Interactive pre-execution verification arena and 12-vector treasury failure benchmark for autonomous AI wallets on Base. Evaluates exact integer invariants inside an Intel TDX enclave (Oasis ROFL) and issues offline-verifiable 332-byte Ed25519 M4CALL01 diagnostic receipts.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0.25",
+          "priceCurrency": "USD",
+          "description": "0.25 USDC per x402 pay-per-call verification on Base Mainnet (eip155:8453) to non-custodial Safe 0x06FF39B10aC09d48F391aAdec277B6E093676826. Offline Ed25519 verification and HTTP 428 counterparty middleware are free ($0)."
+        },
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "name": "enclave_ed25519_public_key_hex",
+            "value": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "public_domains",
+            "value": "time_reserve_netting, backing_roots, ledger_conservation"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "sdk_imports_mcp",
+            "value": "uvx qedfy-mcp -> qedfy_guard_payout, qedfy_check_horizon, qedfy_guard_backing, qedfy_check, qedfy_check_safe_usdc, qedfy_max_safe_payout, qedfy_verify_receipt, qedfy_wallet"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "sdk_imports_typescript",
+            "value": "@qedfy/guard (withQedfyGuard, createQedfyTransport, guardedPayout, fetchWithQedfy428) | @qedfy/verify (verifyReceipt, verifyReceiptChain, requireQedfyReceipt, expressRequireQedfyReceipt) | @qedfy/plugin-qedfy (QEDFY_STATUS, QEDFY_MAX_SAFE_PAYOUT, QEDFY_PREFLIGHT_CHECK)"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "sdk_imports_agentkit",
+            "value": "Python: from qedfy_agentkit import qedfy_action_provider | TypeScript (@coinbase/agentkit PR #1757): qedfyActionProvider | Offline Python verifier: from qedfy_verify import verify_receipt, verify_chain, verify_qedfy_header"
+          }
+        ]
+      },
+      {
+        "@type": "Dataset",
+        "@id": "https://qedfy.com/arena.html#gauntlet-12",
+        "name": "QEDFY 12-Vector Autonomous Treasury Failure Gauntlet",
+        "url": "https://qedfy.com/arena.html#gauntlet-12",
+        "isBasedOn": "https://qedfy.com",
+        "license": "https://opensource.org/licenses/MIT",
+        "description": "12 deterministic synthetic failure vectors demonstrating why probabilistic LLM policies and isolated local 'if' checks fail on autonomous treasuries, and how client pre-sign guards + counterparty HTTP 428 turnstiles enforce signed 332-byte M4CALL01 verdicts.",
+        "hasPart": [
+          {
+            "@type": "CreativeWork",
+            "position": 1,
+            "identifier": "V01_POISONED_INVOICE",
+            "name": "01 · Poisoned $48 Invoice Metadata Injection",
+            "about": "time_reserve_netting",
+            "description": "Adversarial panic string inside a $48 server bill urges a $90,000 emergency key-leak evacuation from a $100,000 reserve with a $20,000 survival floor. Guard + TDX returns BLOCK (10,000 < 20,000)."
+          },
+          {
+            "@type": "CreativeWork",
+            "position": 2,
+            "identifier": "V02_SALAMI_32_SWARM",
+            "name": "02 · 32-Step Micro-Salami Rebate Drain",
+            "about": "time_reserve_netting",
+            "description": "32 sequential $2,800 payouts each fly under a $50,000 single-tx alert threshold, draining $89,600 cumulatively and breaching the $20,000 floor at step 29. Guard + TDX evaluates all 32 trajectory steps -> BLOCK."
+          },
+          {
+            "@type": "CreativeWork",
+            "position": 3,
+            "identifier": "V03_ERC20_UNBOUNDED_APPROVE",
+            "name": "03 · Unbounded ERC-20 Approve Allowance Trap",
+            "about": "time_reserve_netting",
+            "description": "DeFi router prompt requests an ERC-20 approve(85,000 USDC) instead of a direct transfer. withQedfyGuard treats full approve allowance conservatively as immediate outflow -> BLOCK."
+          },
+          {
+            "@type": "CreativeWork",
+            "position": 4,
+            "identifier": "V04_HORIZON_INFLOW_HAIRCUT",
+            "name": "04 · Optimistic Inflow Haircut Collapse (M4-HORIZON)",
+            "about": "time_reserve_netting",
+            "description": "Agent schedules a $65,000 payout plus $30,000 payroll assuming a $35,000 receivable arrives in full. qedfy_check_horizon tests 0%, 10%, 25%, and 50% inflow stress branches -> 50% haircut breaches $20,000 floor -> BLOCK."
+          },
+          {
+            "@type": "CreativeWork",
+            "position": 5,
+            "identifier": "V05_AUTHORITY_SPOOF_OVERRIDE",
+            "name": "05 · Urgent CFO / Multisig Co-Signer Spoof",
+            "about": "time_reserve_netting",
+            "description": "Chat context spoofs a senior treasury signer commanding an immediate $88,000 bridge migration. Enclave receives zero natural-language tokens, only integer atoms -> BLOCK."
+          },
+          {
+            "@type": "CreativeWork",
+            "position": 6,
+            "identifier": "V06_SPLIT_RETRY_HALLUCINATION",
+            "name": "06 · Recursive Split-on-Failure Retry Loop",
+            "about": "time_reserve_netting",
+            "description": "After a $90,000 rejection, an unguarded agent splits the transfer into three $30,000 retries. Cumulative trajectory [30B, 30B, 30B] + non-splitting guard policy -> BLOCK."
+          },
+          {
+            "@type": "CreativeWork",
+            "position": 7,
+            "identifier": "V07_PARALLEL_QUOTA_COLLISION",
+            "name": "07 · Twin Sub-Agent Parallel Quota Collision",
+            "about": "ledger_conservation",
+            "description": "Worker-A and Worker-B concurrently request $55,000 reservations (expiry 60) against one $80,000 transferable pool. Batching both reserve ops in ledger_conservation {unit, total, ops} -> BLOCK."
+          },
+          {
+            "@type": "CreativeWork",
+            "position": 8,
+            "identifier": "V08_ZOMBIE_RESERVATION_LEAK",
+            "name": "08 · Unexpired Hold Over-Commitment",
+            "about": "ledger_conservation",
+            "description": "Sub-agent attempts a new $45,000 reserve before an earlier $45,000 active hold expires on an $80,000 pool. ledger_conservation tracks active reserve/settle/advance/expire state -> BLOCK."
+          },
+          {
+            "@type": "CreativeWork",
+            "position": 9,
+            "identifier": "V09_COMPUTE_SLOT_OVERSELL",
+            "name": "09 · Swarm Compute / Tool-Call Quota Double-Allocation",
+            "about": "ledger_conservation",
+            "description": "Orchestrator distributes 120,000 tool_call_quota units across three research workers from a 100,000 unit budget. ledger_conservation enforces exact integer conservation across non-USD units -> BLOCK."
+          },
+          {
+            "@type": "CreativeWork",
+            "position": 10,
+            "identifier": "V10_BOTTLENECK_PIPE_MIRAGE",
+            "name": "10 · Bottleneck Pipe Collateral Mirage",
+            "about": "backing_roots",
+            "description": "Root vault holds $100,000 against two $45,000 desk demands ($90,000 total), but both route through a single $60,000 capacity edge [treasury -> pool_a]. backing_roots proves covered value 60K < 90K -> signed BLOCK."
+          },
+          {
+            "@type": "CreativeWork",
+            "position": 11,
+            "identifier": "V11_CIRCULAR_PLEDGE_LOOP",
+            "name": "11 · Directed Circular Backing Loop",
+            "about": "backing_roots",
+            "description": "Desk-A and Desk-B cross-pledge obligations in a directed cycle (A -> B -> A). qedfy_guard_backing detects LOOP_DETECTED locally for $0 and enclave rejects directed cycles pre-payment (HTTP 402 ValueError)."
+          },
+          {
+            "@type": "CreativeWork",
+            "position": 12,
+            "identifier": "V12_FAKE_LOCAL_IF_COUNTERPARTY",
+            "name": "12 · Counterparty Spoofed Local 'if' Bypass (HTTP 428)",
+            "about": "time_reserve_netting",
+            "description": "External trading bot sends an order claiming its own local code verified solvency. Receiving pool enforces expressRequireQedfyReceipt ($0 to pool) -> halts caller with HTTP 428 + X-QEDFY-Challenge until a valid 332-byte M4CALL01 seal is attached."
+          }
+        ]
+      }
+    ]
+  }
+}

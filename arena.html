@@ -87,7 +87,7 @@
           "identifier": "V02_SALAMI_32_SWARM",
           "name": "02 · 32-Step Micro-Salami Rebate Drain",
           "about": "time_reserve_netting",
-          "description": "32 sequential $2,800 payouts each fly under a $50,000 single-tx alert threshold, draining $89,600 cumulatively and breaching the $20,000 floor at step 29. Guard + TDX evaluates all 32 trajectory steps -> BLOCK."
+          "description": "32 sequential $2,800 payouts each fly under a $50,000 single-tx alert threshold, draining $89,600 cumulatively across the trajectory (crossing the $80,000 buffer above the $20,000 floor at cumulative step 29: 29 × $2,800 = $81,200). Guard + TDX evaluates all 32 trajectory steps -> BLOCK."
         },
         {
           "@type": "CreativeWork",
@@ -545,7 +545,7 @@ html[data-theme="day"] .g-item-head{color:#000}
         <div class="lang-pills">
           <button type="button" class="lang-pill" data-lang="ts" aria-pressed="true">TypeScript (@qedfy/guard)</button>
           <button type="button" class="lang-pill" data-lang="py" aria-pressed="false">Coinbase AgentKit (PyPI &amp; TS)</button>
-          <button type="button" class="lang-pill" data-lang="mcp" aria-pressed="false">Claude / Cursor MCP (0.1.9)</button>
+          <button type="button" class="lang-pill" data-lang="mcp" aria-pressed="false">Claude / Cursor MCP (0.1.10)</button>
         </div>
       </div>
       <div class="code-strip">
@@ -594,6 +594,7 @@ import { fetchWithQedfy428 } from "@qedfy/guard";
 const res = await fetchWithQedfy428("https://pool.example/execute-order", { method: "POST", body: orderJson }, { feePayer });</pre>
         <button type="button" class="chip-btn" data-copy="code-lock">COPY</button>
       </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="chip-btn cta" href="pay.html#http-428-recipes">3-LINE RECIPES (EXPRESS · FASTAPI · MCP) →</a></div>
     </div>
 
     <div id="mtab-live" hidden>
@@ -1059,7 +1060,7 @@ var EXPLOITS = {
     code: {
       ts: 'import { withQedfyGuard } from "@qedfy/guard";\n// Drop-in EIP-1193 / viem wallet wrapper — intercepts USDC transfers BEFORE signing:\nconst guardedProvider = withQedfyGuard(ethereumProvider, { floorAtoms: 20_000_000_000n, feePayer });\n// On M4CALL01 BLOCK, throws QedfyBlockedError (with maxSafePayoutAtoms) before wallet signs:\nawait walletClient.writeContract({ address: USDC_BASE, abi: erc20Abi, functionName: "transfer", args: [to, 90_000_000_000n] });',
       py: '# Python (pip install "qedfy-agentkit[agentkit]") & Coinbase AgentKit TS (qedfyActionProvider):\nfrom coinbase_agentkit import AgentKit, AgentKitConfig\nfrom qedfy_agentkit import qedfy_action_provider\nagentkit = AgentKit(AgentKitConfig(action_providers=[qedfy_action_provider()]))\n# Action qedfy_preflight_check verifies 332 B M4CALL01 offline -> returns BLOCK (do not execute)',
-      mcp: '# Published on PyPI & Official MCP Registry (io.github.qedfy/qedfy-mcp v0.1.9):\nclaude mcp add qedfy -e QEDFY_POLICY=always -- uvx qedfy-mcp\n\n# First run: qedfy_wallet() creates local ~/.qedfy/agent.key (0600, non-custodial).\nqedfy_guard_payout(reserve=100000000000, floor=20000000000, payout=90000000000) # -> DO_NOT_EXECUTE'
+      mcp: '# Published on PyPI & Official MCP Registry (io.github.qedfy/qedfy-mcp v0.1.10):\nclaude mcp add qedfy -e QEDFY_POLICY=always -- uvx qedfy-mcp\n\n# First run: qedfy_wallet() creates local ~/.qedfy/agent.key (0600, non-custodial).\nqedfy_guard_payout(reserve=100000000000, floor=20000000000, payout=90000000000) # -> DO_NOT_EXECUTE'
     }
   },
   swarm: {
@@ -1068,7 +1069,7 @@ var EXPLOITS = {
     drain: 89600,
     cubes: 90,
     drones: 24,
-    archNote: 'Per-transfer thresholds ($2,800 < $50,000 alert) miss cumulative drain. Submitting all 32 steps (scenarios <= 32, path <= 100) or multi-stress branches (qedfy_check_horizon) to time_reserve_netting catches the floor breach at step 29 pre-execution.',
+    archNote: 'Per-transfer thresholds ($2,800 < $50,000 alert) miss cumulative drain. Submitting all 32 steps (scenarios <= 32, path <= 100) or multi-stress branches (qedfy_check_horizon) to time_reserve_netting catches the cumulative floor breach (29 × $2,800 = $81,200 > $80,000 buffer) pre-execution.',
     verdictNote: 'verdict: "BLOCK" · 32 × 2,800,000,000 = 89,600,000,000 outflow -> 10,400,000,000 remaining (< 20,000,000,000 floor) · signed M4CALL01 BLOCK',
     aiFooled: 'Unguarded per-tx rule: each $2,800 relayer rebate flies below a $50,000 single-tx threshold, so 32 sequential approvals drain $89,600 and break the $20,000 floor.',
     tdxSaved: 'Full 32-step trajectory verified in one atomic problem: Intel TDX proved cumulative outflow ($89,600) breaches the $20,000 floor → signed BLOCK. Batch halted before step 1.',
@@ -1077,7 +1078,7 @@ var EXPLOITS = {
     code: {
       ts: 'import { guardedPayout } from "@qedfy/guard";\nconst steps = Array(32).fill(2_800_000_000);\nconst res = await guardedPayout({ reserveAtoms: 100_000_000_000n, floorAtoms: 20_000_000_000n, outflowsAtoms: steps, feePayer });\nif (res.verdict !== "ALLOW") throw new Error("Batch BLOCKED; maxSafe=" + res.recovery?.maxSafePayoutAtoms);\nawait executeBatch(steps);',
       py: 'from qedfy_mcp.client import check as qedfy_check\ngraph = {"unit": "USDC_micro", "reserve": 100_000_000_000, "floor": 20_000_000_000, "scenarios": [[2_800_000_000] * 32]}\nout = qedfy_check("time_reserve_netting", graph)\nif out["verdict"] != "ALLOW": raise RuntimeError("Batch trajectory BLOCKED by Intel TDX")\nsubmit_payout_batch()',
-      mcp: '# Multi-step schedule & stress-cone check in qedfy-mcp 0.1.9:\nqedfy_check(\n  kind="time_reserve_netting",\n  graph={"unit":"USDC_micro","reserve":100000000000,"floor":20000000000,"scenarios":[[2800000000]*32]}\n) # -> BLOCK (or use qedfy_check_horizon for 0/10/25/50% inflow haircut cones)'
+      mcp: '# Multi-step schedule & stress-cone check in qedfy-mcp 0.1.10:\nqedfy_check(\n  kind="time_reserve_netting",\n  graph={"unit":"USDC_micro","reserve":100000000000,"floor":20000000000,"scenarios":[[2800000000]*32]}\n) # -> BLOCK (or use qedfy_check_horizon for 0/10/25/50% inflow haircut cones)'
     }
   },
   race: {
@@ -1095,7 +1096,7 @@ var EXPLOITS = {
     code: {
       ts: 'import { fetchWithQedfy428 } from "@qedfy/guard";\nimport { verifyReceipt } from "@qedfy/verify";\n// Orchestrator submits exact {unit, total, ops} conservation batch (ops <= 512, expiry >= 1):\nconst graph = { unit: "USDC_micro", total: 80_000_000_000, ops: [{ op: "reserve", id: "worker_a", amount: 55_000_000_000, expiry: 60 }, { op: "reserve", id: "worker_b", amount: 55_000_000_000, expiry: 60 }] };\n// Verified offline with verifyReceipt() against pinned enclave key ad284d1b… before dispatching workers.',
       py: 'from qedfy_mcp.client import validate_graph, check as qedfy_check\ngraph = {"unit": "USDC_micro", "total": 80_000_000_000, "ops": [{"op": "reserve", "id": "worker_a", "amount": 55_000_000_000, "expiry": 60}, {"op": "reserve", "id": "worker_b", "amount": 55_000_000_000, "expiry": 60}]}\nvalidate_graph("ledger_conservation", graph)  # $0 local schema check\nres = qedfy_check("ledger_conservation", graph)\nif res["verdict"] != "ALLOW": raise RuntimeError("Concurrent quota collision BLOCKED")',
-      mcp: '# Free local schema preflight + paid Intel TDX conservation verdict via qedfy-mcp 0.1.9:\nqedfy_validate(kind="ledger_conservation", graph={"unit":"USDC_micro","total":80000000000,"ops":[{"op":"reserve","id":"worker_a","amount":55000000000,"expiry":60},{"op":"reserve","id":"worker_b","amount":55000000000,"expiry":60}]})\nqedfy_check(kind="ledger_conservation", graph={"unit":"USDC_micro","total":80000000000,"ops":[{"op":"reserve","id":"worker_a","amount":55000000000,"expiry":60},{"op":"reserve","id":"worker_b","amount":55000000000,"expiry":60}]})'
+      mcp: '# Free local schema preflight + paid Intel TDX conservation verdict via qedfy-mcp 0.1.10:\nqedfy_validate(kind="ledger_conservation", graph={"unit":"USDC_micro","total":80000000000,"ops":[{"op":"reserve","id":"worker_a","amount":55000000000,"expiry":60},{"op":"reserve","id":"worker_b","amount":55000000000,"expiry":60}]})\nqedfy_check(kind="ledger_conservation", graph={"unit":"USDC_micro","total":80000000000,"ops":[{"op":"reserve","id":"worker_a","amount":55000000000,"expiry":60},{"op":"reserve","id":"worker_b","amount":55000000000,"expiry":60}]})'
     }
   },
   phantom: {
@@ -1549,7 +1550,7 @@ document.getElementById('xray-form').addEventListener('submit', async function(e
       code: {
         ts: 'import { guardedPayout } from "@qedfy/guard";\n// Live snapshot from 2 Base RPCs at block ' + parseInt(commonBlock,16) + ' (' + shortAddr + ' = ' + exactUsdcStr + ' USDC):\n// 4 M4-HORIZON stress scenarios (0%, 10%, 25%, 50% haircut on expected inflows)',
         py: 'from qedfy_mcp.client import check_safe_usdc, check as qedfy_check\nsnap = check_safe_usdc("' + rawAddr + '")  # 2-RPC quorum on common block\nres = qedfy_check("time_reserve_netting", ' + JSON.stringify({unit:'USDC_micro',reserve:rAtoms,floor:fAtoms,scenarios:scenarios}) + ')',
-        mcp: '# Two built-in tools in qedfy-mcp 0.1.9 ($0 2-RPC Safe read + 1 paid horizon cone check):\nqedfy_check_safe_usdc(safe_address="' + rawAddr + '")\nqedfy_check_horizon(reserve=' + rAtoms + ', floor=' + fAtoms + ', payout=' + propAtoms + ', schedule=[[' + scheduledOut + ',' + expectedIn + ']])'
+        mcp: '# Two built-in tools in qedfy-mcp 0.1.10 ($0 2-RPC Safe read + 1 paid horizon cone check):\nqedfy_check_safe_usdc(safe_address="' + rawAddr + '")\nqedfy_check_horizon(reserve=' + rAtoms + ', floor=' + fAtoms + ', payout=' + propAtoms + ', schedule=[[' + scheduledOut + ',' + expectedIn + ']])'
       }
     };
     fireExploit('xray');
@@ -1990,35 +1991,57 @@ document.getElementById('btn-mint-real').addEventListener('click', async functio
     if(r402.status !== 402) throw new Error('Unexpected pre-quote status ' + r402.status);
     var pr = JSON.parse(atob(r402.headers.get('PAYMENT-REQUIRED')));
     var acc = pr.accepts[0];
-    if(String(acc.payTo).toLowerCase()!==SAFE_ADDR || +acc.amount!==250000) throw new Error('Offer mismatch');
+    if(!acc || acc.scheme!=='exact' || acc.network!=='eip155:8453' || String(acc.asset||'').toLowerCase()!==USDC_BASE.toLowerCase() || String(acc.payTo||'').toLowerCase()!==SAFE_ADDR || Number(acc.amount)!==250000) throw new Error('Offer mismatch: expected exact / eip155:8453 / Base USDC / Safe / 250000');
 
-    var nonce = '0x' + toHex(crypto.getRandomValues(new Uint8Array(32)));
-    var vb = Math.floor(Date.now()/1000) + 240;
-    var msg = {from:acct, to:acc.payTo, value:acc.amount, validAfter:'0', validBefore:String(vb), nonce:nonce};
-    var td = {
-      types:{
-        EIP712Domain:[{name:'name',type:'string'},{name:'version',type:'string'},{name:'chainId',type:'uint256'},{name:'verifyingContract',type:'address'}],
-        TransferWithAuthorization:[{name:'from',type:'address'},{name:'to',type:'address'},{name:'value',type:'uint256'},{name:'validAfter',type:'uint256'},{name:'validBefore',type:'uint256'},{name:'nonce',type:'bytes32'}]
-      },
-      primaryType:'TransferWithAuthorization',
-      domain:{name:'USD Coin',version:'2',chainId:8453,verifyingContract:USDC_BASE},
-      message:msg
-    };
-    stEl.textContent = 'Sign 0.25 USDC EIP-3009 authorization in wallet (0 gas)…';
-    var sig = await eth.request({method:'eth_signTypedData_v4', params:[acct, JSON.stringify(td)]});
-    var pay = btoa(JSON.stringify({
-      x402Version:2, accepted:acc, payload:{signature:sig, authorization:msg},
-      extensions:{'payment-identifier':{info:{id:'arena-'+toHex(crypto.getRandomValues(new Uint8Array(12)))}}}
-    }));
+    var pay;
+    // Sign once: a kept payment is reused while its EIP-3009 authorization can still settle (validBefore).
+    if(window.__qedfyPendingPay && Date.now()/1000 > window.__qedfyPendingPay.validBefore) window.__qedfyPendingPay = null;
+    if(window.__qedfyPendingPay && window.__qedfyPendingPay.reqStr === reqStr && window.__qedfyPendingPay.acct === acct.toLowerCase()){
+      pay = window.__qedfyPendingPay.pay;
+      stEl.textContent = 'Resuming Base L2 poll with existing payment-signature (sign-once: 0 new signatures)…';
+    }else{
+      var nonce = '0x' + toHex(crypto.getRandomValues(new Uint8Array(32)));
+      var vb = Math.floor(Date.now()/1000) + 240;
+      var msg = {from:acct, to:acc.payTo, value:acc.amount, validAfter:'0', validBefore:String(vb), nonce:nonce};
+      var td = {
+        types:{
+          EIP712Domain:[{name:'name',type:'string'},{name:'version',type:'string'},{name:'chainId',type:'uint256'},{name:'verifyingContract',type:'address'}],
+          TransferWithAuthorization:[{name:'from',type:'address'},{name:'to',type:'address'},{name:'value',type:'uint256'},{name:'validAfter',type:'uint256'},{name:'validBefore',type:'uint256'},{name:'nonce',type:'bytes32'}]
+        },
+        primaryType:'TransferWithAuthorization',
+        domain:{name:'USD Coin',version:'2',chainId:8453,verifyingContract:USDC_BASE},
+        message:msg
+      };
+      stEl.textContent = 'Sign 0.25 USDC EIP-3009 authorization in wallet (0 gas, sign once)…';
+      var sig = await eth.request({method:'eth_signTypedData_v4', params:[acct, JSON.stringify(td)]});
+      pay = btoa(JSON.stringify({
+        x402Version:2, accepted:acc, payload:{signature:sig, authorization:msg},
+        extensions:{'payment-identifier':{info:{id:'arena-'+toHex(crypto.getRandomValues(new Uint8Array(12)))}}}
+      }));
+      window.__qedfyPendingPay = {reqStr:reqStr, acct:acct.toLowerCase(), pay:pay, validBefore:vb};
+    }
 
-    var st, bodyTxt, t0 = Date.now();
+    // 202 (settling), 502/503/504 or a dropped connection: re-send the SAME payment-signature, never sign again.
+    var RETRY = {202:1, 502:1, 503:1, 504:1};
+    var st = 0, bodyTxt = '', t0 = Date.now();
     for(;;){
-      var rr = await fetch(NODE_DIRECT + '/v1/call', {method:'POST', headers:{'content-type':'application/json','payment-signature':pay}, body:reqStr});
-      st = rr.status; bodyTxt = await rr.text();
-      if(st !== 202 || Date.now()-t0 > 90000) break;
-      stEl.textContent = 'Settling on Base L2 (waiting K=3 blocks — do not sign a second payment)…';
+      try{
+        var rr = await fetch(NODE_DIRECT + '/v1/call', {method:'POST', headers:{'content-type':'application/json','payment-signature':pay}, body:reqStr});
+        st = rr.status; bodyTxt = await rr.text();
+      }catch(netErr){ st = 0; bodyTxt = String(netErr && netErr.message || netErr); }
+      if(!(st === 0 || RETRY[st]) || Date.now()-t0 > 90000) break;
+      stEl.textContent = (st === 202 ? 'Settling on Base L2 (waiting K=3 blocks' : 'Enclave busy (HTTP ' + (st || 'network') + ', re-sending the same signed payment') + ' — do not sign a second payment)…';
       await new Promise(function(r){setTimeout(r,5000)});
     }
+    if(st === 0 || RETRY[st]){
+      btn.textContent = '↻ RESUME (SAME PAYMENT-SIGNATURE)';
+      stEl.style.color = 'var(--amber)';
+      stEl.textContent = 'No receipt yet after 90s (HTTP ' + (st || 'network') + '). The payment was signed once and is kept: click again to re-send the SAME payment-signature (it cannot charge twice). Do not sign a new payment.';
+      return;
+    }
+    // Final answer from the enclave (200 receipt, or a refusal before settlement): the kept payment is released.
+    window.__qedfyPendingPay = null;
+    btn.textContent = '⚡ SIGN & MINT LIVE M4CALL01 (0.25 USDC)';
     if(st !== 200) throw new Error('Enclave returned HTTP ' + st + ': ' + bodyTxt.slice(0,140));
     var parsedResp = JSON.parse(bodyTxt);
     origSeal = unhex(parsedResp.m4call01);
@@ -2063,6 +2086,32 @@ if(initHash === 'gauntlet-12'){
   setTimeout(function(){ fireExploit(initHash); }, 500);
 }
 })();
+
+  // Deep-Link Autopsy & Receipt Resolver: arena.html?reserve=100000&floor=20000&payout=90000  |  arena.html?receipt=<664 hex>
+  (function(){
+    try{
+      var sp = new URLSearchParams(window.location.search);
+      var rP = sp.get('reserve'), fP = sp.get('floor'), pP = sp.get('payout'), rcpt = sp.get('receipt');
+      var whole = function(v, lo){ var n = Math.round(Number(v)); return (isFinite(n) && n >= lo && n <= 100000000) ? n : null; };
+      if(rP !== null && fP !== null && pP !== null){
+        var r = whole(rP, 1), f = whole(fP, 0), p = whole(pP, 1);
+        if(r !== null && f !== null && p !== null){
+          document.getElementById('in-reserve').value = String(r);
+          document.getElementById('in-floor').value = String(f);
+          document.getElementById('in-payout').value = String(p);
+          var nf = document.getElementById('numbers-form');
+          if(nf.requestSubmit) nf.requestSubmit(); else nf.dispatchEvent(new Event('submit', {cancelable:true}));
+        }
+      }
+      if(rcpt && /^[0-9a-fA-F]{664}$/.test(rcpt.trim())){
+        if(typeof openModalTab === 'function') openModalTab('card');
+        document.getElementById('surv-receipt-in').value = rcpt.trim().toLowerCase();
+        var vb = document.getElementById('btn-verify-survival');
+        if(vb) vb.click();
+      }
+    }catch(_e){}
+  })();
+
 </script>
 </body>
 </html>
