@@ -8,6 +8,33 @@
     "cache_hit": false,
     "kind": "ledger_conservation",
     "scope": "NON_CUSTODIAL_DIAGNOSTIC_AS_IS",
+    "trace": {
+      "decisions": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "free": 600000000,
+      "input_sha256": "774f2bee62ee0c326ade613e72cb0ac9849adba0b08f467a30767cdcaa7a4ecc",
+      "now": 250,
+      "records": {
+        "ord_alpha_1": [
+          400000000,
+          100,
+          "settled"
+        ],
+        "ord_beta_2": [
+          350000000,
+          200,
+          "expired"
+        ]
+      },
+      "reserved": 0,
+      "settled": 400000000,
+      "verdict": "TRACE"
+    },
     "transferable_reserve": false,
     "verdict": "ALLOW"
   },

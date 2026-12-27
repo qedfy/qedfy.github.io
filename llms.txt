@@ -10,6 +10,7 @@
 
 ## Paying correctly (read before signing)
 - Signed once, never twice: sign the EIP-3009 authorization once per request. If the answer is 202 (settling), 502, 503 or 504 (including a gateway 503 that says "charged": false) or the connection drops, re-send the SAME PAYMENT-SIGNATURE header with the same body, to the same URL or to the direct enclave URL. A USDC nonce settles at most once, so the retry cannot charge twice. Never sign a new authorization for a request you already signed.
+- Invalid requests are not charged: if the body fails validation (malformed JSON, duplicate keys, wrong envelope, invalid graph, backing cycle), the node answers 402 PAYMENT_REJECTED before submitting your payment; the signed authorization is never used. Validate for free first with qedfy-mcp `qedfy_validate`.
 - x402 v1 clients: x402-fetch / wrapFetchWithPayment refuse offers above 0.10 USDC by default (maxValue). A QEDFY check costs 0.25 USDC, so pass maxValue of at least 250000n (0.25 USDC in 6-decimal atoms), or the client declines the offer before paying.
 
 ## Verified SDKs & Supply-Chain Provenance

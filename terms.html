@@ -53,6 +53,7 @@ ul{padding-left:20px}
 </ul>
 
 <h2>4. Refunds</h2>
+<p><b>Invalid requests are not charged.</b> If the request body fails validation (malformed JSON, duplicate keys, a wrong envelope, an invalid graph or a backing cycle), the node rejects it before submitting your payment: you get 402 with status PAYMENT_REJECTED, your signed authorization is never submitted on-chain, and nothing is charged. You pay only for a computed result with a signed receipt. You can still check a request for free beforehand with qedfy-mcp <code>qedfy_validate</code>.</p>
 <p>If your payment was included on Base but you did not receive a valid receipt for it within 24 hours (after retrying as described above), write to <a href="mailto:402@qedfy.com">402@qedfy.com</a> with the transaction hash and the payment-identifier. After we confirm on-chain that the payment reached the Safe and that no receipt was issued for it, we refund the same amount in USDC on Base to the paying address. A delivered receipt, ALLOW or BLOCK, is a completed service and is not refunded because of the verdict.</p>
 
 <h2>5. Acceptable use</h2>
