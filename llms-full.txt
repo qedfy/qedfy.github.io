@@ -73,3 +73,39 @@ Add an action that POSTs the payout parameters and blocks execution unless the v
 - `qedfy-agentkit@0.1.2` (PyPI): Python x402 pre-execution guard for Coinbase AgentKit, LangChain, and MCP (`https://github.com/qedfy/qedfy-agentkit`).
 - `qedfy-mcp` (PyPI / Official MCP Registry / Glama Grade A): `uvx qedfy-mcp` (`https://github.com/qedfy/qedfy-mcp`).
 - Note on `https://api.qedfy.com/v1/call`: transparent non-custodial reverse proxy to the active Intel TDX ROFL enclave (`https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call`); accepts x402 v1 `X-PAYMENT` and v2 `PAYMENT-SIGNATURE`; no redirect.
+
+## Docs
+- [Pay in one call](https://qedfy.com/pay.html): request, 402 offer, payment and receipt in one page
+- [Verify a receipt](https://qedfy.com/verify.html): offline M4CALL01 Ed25519 verifier in the browser, nothing uploaded
+- [Arena](https://qedfy.com/arena.html): 12-vector treasury failure benchmark and live verifier
+- [For treasuries](https://qedfy.com/treasuries.html): self-serve pre-flight checks for treasuries, DAOs and payment bots
+- [Terms](https://qedfy.com/terms.html): terms of use, payments and refunds
+- [OpenAPI 3.1](https://qedfy.com/openapi.json): machine-readable API description
+- [x402 offer](https://qedfy.com/.well-known/x402.json): price, network, asset and payTo
+- [MCP manifest](https://qedfy.com/.well-known/mcp.json): MCP discovery
+- [Trust proofs](https://qedfy.com/.well-known/trust-proofs.json): enclave key, attestation and on-chain anchors
+- [Security policy](https://qedfy.com/.well-known/security.txt): RFC 9116 contact
+
+## Source code
+- [qedfy-guard](https://github.com/qedfy/qedfy-guard): TypeScript pre-execution guard: signed ALLOW/BLOCK before an agent signs a payout
+- [qedfy-verify](https://github.com/qedfy/qedfy-verify): zero-dependency offline verifier for M4CALL01 receipts (TypeScript)
+- [qedfy-verify-py](https://github.com/qedfy/qedfy-verify-py): offline verifier for M4CALL01 receipts (Python, PyPI qedfy-verify)
+- [qedfy-mcp](https://github.com/qedfy/qedfy-mcp): MCP server (uvx qedfy-mcp)
+- [qedfy-agentkit](https://github.com/qedfy/qedfy-agentkit): Coinbase AgentKit action provider (Python)
+- [plugin-qedfy](https://github.com/qedfy/plugin-qedfy): ElizaOS plugin
+- [safe-treasury-agent-starter](https://github.com/qedfy/safe-treasury-agent-starter): starter: a Safe treasury agent that checks every payout before signing
+- [skills](https://github.com/qedfy/skills): agent skills: run a pre-execution check before moving funds
+
+## Packages
+- [@qedfy/guard on npm](https://www.npmjs.com/package/@qedfy/guard): 0.1.6, with provenance
+- [@qedfy/verify on npm](https://www.npmjs.com/package/@qedfy/verify): 0.1.5, with provenance
+- [@qedfy/plugin-qedfy on npm](https://www.npmjs.com/package/@qedfy/plugin-qedfy): 0.1.2, with provenance
+- [@qedfy/guard on JSR](https://jsr.io/@qedfy/guard): 0.1.6
+- [@qedfy/verify on JSR](https://jsr.io/@qedfy/verify): 0.1.5
+- [qedfy-mcp on PyPI](https://pypi.org/project/qedfy-mcp/): 0.1.10, PEP 740 attestations
+- [qedfy-agentkit on PyPI](https://pypi.org/project/qedfy-agentkit/): 0.1.2, PEP 740 attestations
+- [qedfy-verify on PyPI](https://pypi.org/project/qedfy-verify/): 0.1.0, offline receipt verifier
+
+## Optional
+- [x402scan listing](https://www.x402scan.com/server/0c4f70fd-430c-47be-b3b0-c9636bea17e1): public x402 explorer entry for api.qedfy.com
+- [GitHub organization](https://github.com/qedfy): verified domain qedfy.com
