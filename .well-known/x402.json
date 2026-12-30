@@ -35,56 +35,9 @@
           ]
         }
       },
-      "enclaveDirect": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call",
       "paymentRules": {
-        "signOnce": "Signed once per attempt: if the answer is 202 (settling), 502, 504 or the connection drops, re-send the SAME PAYMENT-SIGNATURE header with the same body (same URL or the direct enclave URL); a USDC nonce settles at most once, so a retry cannot charge twice. If the answer is 402 with \"status\": \"PAYMENT_REJECTED\", that authorization was refused before settlement and is never used: fix the cause (usually the USDC balance on Base), then sign a NEW authorization. If the gateway answers 503 with \"charged\": false twice in a row, stop retrying the same header: the gateway currently reports enclave refusals as 503. Wait until the first authorization's validBefore has passed (at most 5 minutes), check your USDC balance on Base, then sign a new authorization. After funding a wallet, wait about two minutes before paying, so the enclave's RPC nodes see the balance.",
-        "x402v1MaxValue": "x402 v1 clients: x402-fetch / wrapFetchWithPayment refuse offers above 0.10 USDC by default (maxValue). A QEDFY check costs 0.25 USDC, so pass maxValue of at least 250000n (0.25 USDC in 6-decimal atoms), or the client declines the offer before paying.",
-        "paymentIdentifier": "Direct enclave URL: its 402 offer declares the x402 payment-identifier extension as required. The gateway adds it for you; when calling the enclave directly with @x402/fetch v2, register it once: client.registerExtension({ key: \"payment-identifier\", enrichPaymentPayload: async (p) => ({ ...p, extensions: appendPaymentIdentifierToExtensions({ ...(p.extensions || {}) }) }) }) (import { appendPaymentIdentifierToExtensions } from \"@x402/extensions/payment-identifier\"). Without it the enclave answers 402 PAYMENT_REJECTED (WireError) and nothing is charged."
-      }
-    },
-    {
-      "resource": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call",
-      "method": "POST",
-      "description": "Same check served directly by the Intel TDX enclave (strict x402 v2). Requires the payment-identifier extension, see paymentRules.paymentIdentifier.",
-      "mimeType": "application/json",
-      "accepts": [
-        {
-          "scheme": "exact",
-          "network": "eip155:8453",
-          "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-          "amount": "250000",
-          "payTo": "0x06ff39b10ac09d48f391aadec277b6e093676826",
-          "maxTimeoutSeconds": 300,
-          "extra": {
-            "name": "USD Coin",
-            "version": "2"
-          }
-        }
-      ],
-      "inputExample": {
-        "kind": "time_reserve_netting",
-        "graph": {
-          "unit": "token_budget",
-          "reserve": 100,
-          "floor": 10,
-          "scenarios": [
-            [
-              20,
-              -5,
-              30
-            ]
-          ]
-        }
-      },
-      "paymentRules": {
-        "signOnce": "Signed once per attempt: if the answer is 202 (settling), 502, 504 or the connection drops, re-send the SAME PAYMENT-SIGNATURE header with the same body (same URL or the direct enclave URL); a USDC nonce settles at most once, so a retry cannot charge twice. If the answer is 402 with \"status\": \"PAYMENT_REJECTED\", that authorization was refused before settlement and is never used: fix the cause (usually the USDC balance on Base), then sign a NEW authorization. If the gateway answers 503 with \"charged\": false twice in a row, stop retrying the same header: the gateway currently reports enclave refusals as 503. Wait until the first authorization's validBefore has passed (at most 5 minutes), check your USDC balance on Base, then sign a new authorization. After funding a wallet, wait about two minutes before paying, so the enclave's RPC nodes see the balance.",
-        "x402v1MaxValue": "x402 v1 clients: x402-fetch / wrapFetchWithPayment refuse offers above 0.10 USDC by default (maxValue). A QEDFY check costs 0.25 USDC, so pass maxValue of at least 250000n (0.25 USDC in 6-decimal atoms), or the client declines the offer before paying.",
-        "paymentIdentifier": "Direct enclave URL: its 402 offer declares the x402 payment-identifier extension as required. The gateway adds it for you; when calling the enclave directly with @x402/fetch v2, register it once: client.registerExtension({ key: \"payment-identifier\", enrichPaymentPayload: async (p) => ({ ...p, extensions: appendPaymentIdentifierToExtensions({ ...(p.extensions || {}) }) }) }) (import { appendPaymentIdentifierToExtensions } from \"@x402/extensions/payment-identifier\"). Without it the enclave answers 402 PAYMENT_REJECTED (WireError) and nothing is charged."
-      },
-      "extensions": {
-        "payment-identifier": {
-          "required": true
-        }
+        "signOnce": "Signed once per attempt: if the answer is 202 (settling), 502, 504 or the connection drops, re-send the SAME PAYMENT-SIGNATURE header with the same body (the same URL, https://api.qedfy.com/v1/call; never move a signed header to another URL); a USDC nonce settles at most once, so a retry cannot charge twice. If the answer is 402 with \"status\": \"PAYMENT_REJECTED\", the gateway reports the signed authorization as refused before settlement: fix the cause (usually the USDC balance on Base), but keep it on HOLD and do not sign a NEW authorization until a finalized Base block shows block.timestamp > validBefore and authorizationState(from, nonce) = false at that block. If the gateway answers 503 with \"charged\": false twice in a row, or the outcome is otherwise uncertain (202, 502, 504, a timeout or a dropped connection), HOLD: do not sign a new authorization until the settlement is reconciled. Re-send only the same header to https://api.qedfy.com/v1/call and check USDC authorizationState(from, nonce) on Base: if the nonce is used, the payment settled and the same header returns the stored receipt; sign a new authorization only after a finalized Base block shows block.timestamp > validBefore and authorizationState(from, nonce) = false at that block (never by local clock). After funding a wallet, wait about two minutes before paying, so the enclave's RPC nodes see the balance.",
+        "x402v1MaxValue": "x402 v1 clients: x402-fetch / wrapFetchWithPayment refuse offers above 0.10 USDC by default (maxValue). A QEDFY check costs 0.25 USDC, so pass maxValue of at least 250000n (0.25 USDC in 6-decimal atoms), or the client declines the offer before paying."
       }
     }
   ],

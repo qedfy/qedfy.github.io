@@ -6,6 +6,12 @@
   "homepage": "https://qedfy.com",
   "repository": "https://github.com/qedfy/qedfy-mcp",
   "registry": "https://registry.modelcontextprotocol.io",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.qedfy.com/mcp"
+    }
+  ],
   "quality": {
     "glamaGrade": "A",
     "jsrVerifyScore": "18/18",
@@ -21,16 +27,24 @@
   },
   "endpoints": {
     "gateway": "https://api.qedfy.com/v1/call",
-    "enclaveDirect": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call",
-    "enclaveStats": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/stats"
+    "enclaveStats": "https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/stats",
+    "mcp": "https://api.qedfy.com/mcp"
   },
   "trustAnchors": {
     "chainId": 8453,
     "network": "eip155:8453",
     "issuerEd25519": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660",
     "roflAppId": "rofl1qpg3cc5fjs764qjwsp7xcgd9sffmrjh80ggy4lgy",
+    "roflAppIdRole": "core (K8-r3, ROFL machine 165): runs the checks and signs M4CALL01 receipts",
     "treasurySafe": "0x06FF39B10aC09d48F391aAdec277B6E093676826",
     "gateHub": "0x059C78d5e641F805c4a5dB48316895aC66c16a95",
-    "safeGuard": "0x218280AB2c1CB71FB847eA5c66d3CcD3cE552be0"
+    "safeGuard": "0x218280AB2c1CB71FB847eA5c66d3CcD3cE552be0",
+    "gateway": {
+      "role": "gateway (R2.2.1, ROFL machine 173, api.qedfy.com): holds no keys and signs nothing",
+      "roflAppId": "rofl1qrmxw5z6lgkzu0n5ncv6mv7drhg5n52mcqtuktgz",
+      "machine": "0000000000000173",
+      "orc": "sha256:ffa7285a4e3d20f76b7df1cdb12f13b7b67e4911e43ff7f0f30db10fb53aa68b",
+      "container": "sha256:69824aef4b2bdd0cd9c80e663f36d34050dd52add99894ff6fe525be8cb4f1e7"
+    }
   }
 }

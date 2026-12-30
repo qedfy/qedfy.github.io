@@ -685,6 +685,7 @@ document.getElementById('btn-sound').addEventListener('click', function(e){
 
 var PIN_HEX = 'ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660';
 var NODE_DIRECT = 'https://p8090.m357.opf-mainnet-rofl-35.rofl.app';
+var API_BASE = 'https://api.qedfy.com';   // site_v10: API-запросы Arena — только через канонический шлюз
 var USDC_BASE = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 var SAFE_ADDR = '0x06ff39b10ac09d48f391aadec277b6e093676826';
 var REAL_BLOCK_HEX = '4d342d43414c4c2d763100000000000000000000000021059e7acf3685a6fa487985e7b3a29811f1e2b604701ce3cccca866e0b92992e1a049143aeb4722cd30cf99cc79de81833c28ad52b0b9645f258d504c03addc10495081f4e7f998e20458a700a944417bd9b2480ecbb761000c0c17252191c84e407be2e8df9b7da4f70362b4be3914e7229c8840603909802fff087cb4f41a5c93dea490899a153c6dcb2f0ba8b3a83c9481866ded00000000046b7c613280fed88e0c316bf1110c7136c26c879e0db8ec3b4bc406232cc1667912c342000000000003d090000000006b2b9f7801020000000000004a58651ef86967febc761bf934046947eb9324a9316180bcc3d2e33efa622c5d12049f60d121fa869acd1d7b8abda53cdcf3a55186ae7614d8edd9d852a696f6b1dff8d078c3a1bbc4f5d04f0cc1b3ebae8d5e042bc935aca8beeae6a1655607';
@@ -756,7 +757,7 @@ async function verifyLiveHeartbeat(){
   txt.textContent = 'VERIFYING /v1/stats…';
   try{
     var t0 = performance.now();
-    var d = await fetch(NODE_DIRECT + '/v1/stats', {cache:'no-store'}).then(function(r){return r.json()});
+    var d = await fetch(API_BASE + '/v1/stats', {cache:'no-store'}).then(function(r){return r.json()});
     var s = d.stats || {};
     var payload = canon({domain:'QEDFY-P1-STATS-v1', node_pubkey:PIN_HEX, stats:s});
     var digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload)));
@@ -1987,8 +1988,8 @@ document.getElementById('btn-mint-real').addEventListener('click', async functio
 
     var reqStr = canon(activeEx.req);
     stEl.style.color = 'var(--ink)';
-    stEl.textContent = 'Requesting x402 terms directly from live Intel TDX enclave…';
-    var r402 = await fetch(NODE_DIRECT + '/v1/call', {method:'POST', headers:{'content-type':'application/json'}, body:reqStr});
+    stEl.textContent = 'Requesting x402 terms via api.qedfy.com (receipt is signed inside the Intel TDX enclave)…';
+    var r402 = await fetch(API_BASE + '/v1/call', {method:'POST', headers:{'content-type':'application/json'}, body:reqStr});
     if(r402.status !== 402) throw new Error('Unexpected pre-quote status ' + r402.status);
     var pr = JSON.parse(atob(r402.headers.get('PAYMENT-REQUIRED')));
     var acc = pr.accepts[0];
@@ -2027,7 +2028,7 @@ document.getElementById('btn-mint-real').addEventListener('click', async functio
     var st = 0, bodyTxt = '', t0 = Date.now();
     for(;;){
       try{
-        var rr = await fetch(NODE_DIRECT + '/v1/call', {method:'POST', headers:{'content-type':'application/json','payment-signature':pay}, body:reqStr});
+        var rr = await fetch(API_BASE + '/v1/call', {method:'POST', headers:{'content-type':'application/json','payment-signature':pay}, body:reqStr});
         st = rr.status; bodyTxt = await rr.text();
       }catch(netErr){ st = 0; bodyTxt = String(netErr && netErr.message || netErr); }
       if(!(st === 0 || RETRY[st]) || Date.now()-t0 > 90000) break;

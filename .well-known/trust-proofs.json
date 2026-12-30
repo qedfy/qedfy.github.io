@@ -1,9 +1,10 @@
 {
   "schema": "https://qedfy.com/.well-known/trust-proofs.json",
   "protocol": "QEDFY-M4CALL01",
-  "updated": "2026-12-26",
+  "updated": "2026-12-30",
   "fourWayQuorum": {
     "1_silicon": {
+      "role": "core (K8-r3, ROFL machine 165): runs the checks and signs receipts",
       "tee": "Intel TDX on Oasis ROFL",
       "appId": "rofl1qpg3cc5fjs764qjwsp7xcgd9sffmrjh80ggy4lgy",
       "issuerEd25519": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660",
@@ -68,5 +69,15 @@
     "/receipts/first-check.json": "37869433c1c6a803aa7138d1904fff5a5a0e04c891a003fbed07431c89e498b3",
     "/receipts/first-block.json": "23fd0ef3c067856c31337a9175f2a6fb7e8061febea6770067c82f7b1523aee6",
     "/.well-known/gauntlet-12.json": "38c8aca3650cb18d2b42abc11c96fe41c07b4de970917ee4c7680a9d4f8bedf5"
+  },
+  "gateway": {
+    "role": "gateway (R2.2.1, ROFL machine 173): public HTTPS/x402/MCP front; holds no keys, signs nothing; receipts come only from the core issuer",
+    "appId": "rofl1qrmxw5z6lgkzu0n5ncv6mv7drhg5n52mcqtuktgz",
+    "machine": "0000000000000173",
+    "orc": "sha256:ffa7285a4e3d20f76b7df1cdb12f13b7b67e4911e43ff7f0f30db10fb53aa68b",
+    "container": "sha256:69824aef4b2bdd0cd9c80e663f36d34050dd52add99894ff6fe525be8cb4f1e7",
+    "endpoint": "https://api.qedfy.com",
+    "mcp": "https://api.qedfy.com/mcp",
+    "tee": "Intel TDX on Oasis ROFL"
   }
 }

@@ -3,17 +3,13 @@
   "info": {
     "title": "QEDFY Pre-Execution Verification",
     "version": "1.0.0",
-    "description": "Pre-execution ALLOW/BLOCK verdict for autonomous treasuries, with a 332-byte Ed25519 receipt (M4CALL01) signed inside an Intel TDX enclave. Pay-per-call over x402, 0.25 USDC on Base. No account, no API key, no KYC. Signed once per attempt: if the answer is 202 (settling), 502, 504 or the connection drops, re-send the SAME PAYMENT-SIGNATURE header with the same body (same URL or the direct enclave URL); a USDC nonce settles at most once, so a retry cannot charge twice. If the answer is 402 with \"status\": \"PAYMENT_REJECTED\", that authorization was refused before settlement and is never used: fix the cause (usually the USDC balance on Base), then sign a NEW authorization. If the gateway answers 503 with \"charged\": false twice in a row, stop retrying the same header: the gateway currently reports enclave refusals as 503. Wait until the first authorization's validBefore has passed (at most 5 minutes), check your USDC balance on Base, then sign a new authorization. After funding a wallet, wait about two minutes before paying, so the enclave's RPC nodes see the balance. x402 v1 clients: x402-fetch / wrapFetchWithPayment refuse offers above 0.10 USDC by default (maxValue). A QEDFY check costs 0.25 USDC, so pass maxValue of at least 250000n (0.25 USDC in 6-decimal atoms), or the client declines the offer before paying.",
+    "description": "Pre-execution ALLOW/BLOCK verdict for autonomous treasuries, with a 332-byte Ed25519 receipt (M4CALL01) signed inside an Intel TDX enclave. Pay-per-call over x402, 0.25 USDC on Base. No account, no API key, no KYC.",
     "contact": {
       "email": "402@qedfy.com",
       "url": "https://qedfy.com"
     },
     "license": {
       "name": "Proprietary"
-    },
-    "x-qedfy-payment-rules": {
-      "signOnce": "Signed once per attempt: if the answer is 202 (settling), 502, 504 or the connection drops, re-send the SAME PAYMENT-SIGNATURE header with the same body (same URL or the direct enclave URL); a USDC nonce settles at most once, so a retry cannot charge twice. If the answer is 402 with \"status\": \"PAYMENT_REJECTED\", that authorization was refused before settlement and is never used: fix the cause (usually the USDC balance on Base), then sign a NEW authorization. If the gateway answers 503 with \"charged\": false twice in a row, stop retrying the same header: the gateway currently reports enclave refusals as 503. Wait until the first authorization's validBefore has passed (at most 5 minutes), check your USDC balance on Base, then sign a new authorization. After funding a wallet, wait about two minutes before paying, so the enclave's RPC nodes see the balance.",
-      "x402v1MaxValue": "x402 v1 clients: x402-fetch / wrapFetchWithPayment refuse offers above 0.10 USDC by default (maxValue). A QEDFY check costs 0.25 USDC, so pass maxValue of at least 250000n (0.25 USDC in 6-decimal atoms), or the client declines the offer before paying."
     }
   },
   "servers": [
@@ -30,14 +26,102 @@
     "/v1/call": {
       "post": {
         "operationId": "preExecutionCheck",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.25"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            }
+          ]
+        },
         "summary": "Pre-execution treasury check (ALLOW/BLOCK + signed receipt)",
-        "description": "First call returns 402 with x402 payment requirements. Retry with the signed payment to receive the verdict and receipt. 0.25 USDC on Base (eip155:8453) to the treasury Safe.",
+        "description": "First call returns 402 with x402 payment requirements. Retry with PAYMENT-SIGNATURE (or X-PAYMENT) to receive the ALLOW/BLOCK verdict and 332-byte Ed25519 receipt. 0.25 USDC on Base (eip155:8453) to the treasury Safe.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CheckRequest"
+              },
+              "examples": {
+                "time_reserve_netting": {
+                  "summary": "time_reserve_netting",
+                  "value": {
+                    "kind": "time_reserve_netting",
+                    "graph": {
+                      "unit": "USDC_micro",
+                      "reserve": 100000000000,
+                      "floor": 20000000000,
+                      "scenarios": [
+                        [
+                          90000000000
+                        ]
+                      ]
+                    }
+                  }
+                },
+                "backing_roots": {
+                  "summary": "backing_roots",
+                  "value": {
+                    "kind": "backing_roots",
+                    "graph": {
+                      "unit": "USDC_micro",
+                      "nodes": [
+                        "vault",
+                        "desk",
+                        "client"
+                      ],
+                      "roots": {
+                        "vault": 500000000
+                      },
+                      "demands": {
+                        "client": 300000000
+                      },
+                      "edges": [
+                        [
+                          "vault",
+                          "desk",
+                          400000000
+                        ],
+                        [
+                          "desk",
+                          "client",
+                          400000000
+                        ]
+                      ]
+                    }
+                  }
+                },
+                "ledger_conservation": {
+                  "summary": "ledger_conservation",
+                  "value": {
+                    "kind": "ledger_conservation",
+                    "graph": {
+                      "unit": "USDC_micro",
+                      "total": 1000000000,
+                      "ops": [
+                        {
+                          "op": "reserve",
+                          "id": "r1",
+                          "amount": 250000000,
+                          "expiry": 10
+                        },
+                        {
+                          "op": "settle",
+                          "id": "r1"
+                        },
+                        {
+                          "op": "advance",
+                          "now": 11
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -67,94 +151,799 @@
       }
     }
   },
+  "x-qedfy-capabilities": {
+    "request_binding": {
+      "status": "implemented",
+      "how": "receiver builds the expected request from ITS OWN trusted state; verifyReceipt(...).requestMatches === true (or expectedReqSha256 / requireQedfyReceipt({expectedRequest})), resultMatches === true, verdict === ALLOW, pinned issuer signature"
+    },
+    "prev_receipt_chain": {
+      "status": "implemented",
+      "how": "prev_receipt_sha256 inside the signed request; verifyReceiptChain({minDepth, samePayer, requireMonotonic}); every link MUST carry its request (a link without request is not checked)"
+    },
+    "evidence_envelope_v1": {
+      "status": "implemented",
+      "how": "QEDFY-EVIDENCE-v1 (encodeEnvelope/decodeEnvelope): receipt_hex, request, result, chain?, protocol_spec_sha256?"
+    },
+    "policy_tiers": {
+      "status": "contract-reserved",
+      "how": "receiver-defined limits per verified chain depth; the receiver enforces them, the receipt does not"
+    },
+    "required_policy_digest": {
+      "status": "contract-reserved",
+      "how": "reserved field; no policy semantics are published or guaranteed in P0"
+    },
+    "min_chain_depth_field": {
+      "status": "contract-reserved",
+      "how": "the min_chain_depth field of X-QEDFY-Challenge v2 is a receiver-declared requirement; the gateway's own 428 does not emit it in P0"
+    },
+    "chain_min_depth_check": {
+      "status": "implemented",
+      "how": "receiver-side check verifyReceiptChain(items, { minDepth }) in @qedfy/verify 0.1.5; proves an authenticated sequence of checks only"
+    },
+    "arena_inspector_url": {
+      "status": "contract-reserved",
+      "how": "optional documentation link only (https://qedfy.com/…); never an instruction to execute, never required"
+    },
+    "target_intent_sha256": {
+      "status": "contract-reserved",
+      "how": "external deal context (order_id, recipient, calldata_digest) is NOT signed by M4CALL01; never grants ALLOW on its own"
+    },
+    "server_receipt_header": {
+      "status": "contract-reserved",
+      "how": "X-QEDFY-Server-Receipt for reciprocal admission agent ⇄ provider"
+    },
+    "precheck_mode1_adapter": {
+      "status": "unsupported",
+      "how": "x402 precheck extension (x402-foundation/x402 PR #4953, head ffddc0aa of 28.12.2026; Mode 1 normative and conformance-frozen there) uses a JSON receipt with RFC 8785 digest committed as the EIP-3009 nonce; M4CALL01 is a different format; no compatibility is claimed"
+    },
+    "smart_wallet_payments": {
+      "status": "unsupported",
+      "how": "ERC-1271 / ERC-6492 not tested live; not claimed"
+    }
+  },
   "components": {
     "schemas": {
       "CheckRequest": {
-        "type": "object",
-        "required": [
-          "kind",
-          "graph"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "time_reserve_netting",
-              "backing_roots",
-              "ledger_conservation"
-            ]
-          },
-          "graph": {
+        "description": "Exactly one of three public check kinds. Integers only (atomic units). The node re-validates every field; invalid requests are rejected before any payment is settled.",
+        "oneOf": [
+          {
+            "title": "time_reserve_netting",
             "type": "object",
+            "additionalProperties": false,
             "required": [
-              "unit",
-              "reserve",
-              "floor",
-              "scenarios"
+              "kind",
+              "graph"
             ],
             "properties": {
-              "unit": {
-                "type": "string",
-                "examples": [
-                  "USDC_micro"
-                ]
+              "kind": {
+                "const": "time_reserve_netting"
               },
-              "reserve": {
-                "type": "integer"
-              },
-              "floor": {
-                "type": "integer"
-              },
-              "scenarios": {
-                "type": "array",
-                "items": {
-                  "type": "array",
-                  "items": {
-                    "type": "integer"
+              "graph": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "unit",
+                  "reserve",
+                  "floor",
+                  "scenarios"
+                ],
+                "properties": {
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "USDC_micro",
+                      "token_budget",
+                      "tool_call_quota"
+                    ]
+                  },
+                  "reserve": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4611686018427388000
+                  },
+                  "floor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4611686018427388000
+                  },
+                  "scenarios": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 32,
+                    "items": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "type": "integer",
+                        "minimum": -4611686018427388000,
+                        "maximum": 4611686018427388000
+                      }
+                    }
                   }
                 }
+              },
+              "prev_receipt_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "Optional SHA-256 of the agent's previous receipt (receipt chain link)."
+              }
+            }
+          },
+          {
+            "title": "backing_roots",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "graph"
+            ],
+            "properties": {
+              "kind": {
+                "const": "backing_roots"
+              },
+              "graph": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "unit",
+                  "nodes",
+                  "roots",
+                  "demands",
+                  "edges"
+                ],
+                "properties": {
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "USDC_micro",
+                      "token_budget",
+                      "tool_call_quota"
+                    ]
+                  },
+                  "nodes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "not": {
+                        "enum": [
+                          "SRC",
+                          "SNK"
+                        ]
+                      }
+                    }
+                  },
+                  "roots": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4611686018427388000
+                    },
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "not": {
+                        "enum": [
+                          "SRC",
+                          "SNK"
+                        ]
+                      }
+                    }
+                  },
+                  "demands": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4611686018427388000
+                    },
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "not": {
+                        "enum": [
+                          "SRC",
+                          "SNK"
+                        ]
+                      }
+                    }
+                  },
+                  "edges": {
+                    "type": "array",
+                    "maxItems": 9900,
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "prefixItems": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "pattern": "^[A-Za-z0-9_-]+$",
+                          "not": {
+                            "enum": [
+                              "SRC",
+                              "SNK"
+                            ]
+                          }
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "pattern": "^[A-Za-z0-9_-]+$",
+                          "not": {
+                            "enum": [
+                              "SRC",
+                              "SNK"
+                            ]
+                          }
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 4611686018427388000
+                        }
+                      ],
+                      "items": false
+                    }
+                  }
+                }
+              },
+              "prev_receipt_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "Optional SHA-256 of the agent's previous receipt (receipt chain link)."
+              }
+            }
+          },
+          {
+            "title": "ledger_conservation",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "graph"
+            ],
+            "properties": {
+              "kind": {
+                "const": "ledger_conservation"
+              },
+              "graph": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "unit",
+                  "total",
+                  "ops"
+                ],
+                "properties": {
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "USDC_micro",
+                      "token_budget",
+                      "tool_call_quota"
+                    ]
+                  },
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4611686018427388000
+                  },
+                  "ops": {
+                    "type": "array",
+                    "maxItems": 512,
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "op",
+                            "id",
+                            "amount",
+                            "expiry"
+                          ],
+                          "properties": {
+                            "op": {
+                              "const": "reserve"
+                            },
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64,
+                              "pattern": "^[A-Za-z0-9_-]+$",
+                              "not": {
+                                "enum": [
+                                  "SRC",
+                                  "SNK"
+                                ]
+                              }
+                            },
+                            "amount": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 4611686018427388000
+                            },
+                            "expiry": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 4611686018427388000
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "op",
+                            "id"
+                          ],
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "settle",
+                                "expire",
+                                "cancel"
+                              ]
+                            },
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64,
+                              "pattern": "^[A-Za-z0-9_-]+$",
+                              "not": {
+                                "enum": [
+                                  "SRC",
+                                  "SNK"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "op",
+                            "now"
+                          ],
+                          "properties": {
+                            "op": {
+                              "const": "advance"
+                            },
+                            "now": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 4611686018427388000
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "prev_receipt_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "Optional SHA-256 of the agent's previous receipt (receipt chain link)."
               }
             }
           }
-        },
-        "examples": [
-          {
-            "kind": "time_reserve_netting",
-            "graph": {
-              "unit": "USDC_micro",
-              "reserve": 100000000000,
-              "floor": 20000000000,
-              "scenarios": [
-                [
-                  90000000000
-                ]
-              ]
-            }
-          }
-        ]
+        ],
+        "discriminator": {
+          "propertyName": "kind"
+        }
       },
       "CheckResult": {
         "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "m4call01",
+          "payment"
+        ],
         "properties": {
-          "m4call01": {
-            "type": "string",
-            "description": "332-byte Ed25519 receipt, hex"
-          },
           "result": {
             "type": "object",
+            "required": [
+              "kind",
+              "verdict",
+              "scope"
+            ],
             "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "time_reserve_netting",
+                  "backing_roots",
+                  "ledger_conservation"
+                ]
+              },
               "verdict": {
                 "type": "string",
                 "enum": [
                   "ALLOW",
                   "BLOCK"
                 ]
+              },
+              "scope": {
+                "const": "NON_CUSTODIAL_DIAGNOSTIC_AS_IS",
+                "description": "Diagnostic only: no custody, no transfer, as-is."
+              },
+              "cache_hit": {
+                "type": "boolean"
+              },
+              "transferable_reserve": {
+                "const": false
+              },
+              "required": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": {
+              "type": [
+                "integer",
+                "boolean",
+                "string"
+              ]
+            }
+          },
+          "m4call01": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{664}$",
+            "description": "332-byte M4CALL01 Ed25519 receipt, lowercase hex. A schema match is NOT proof: verify the signature and request/result binding with @qedfy/verify."
+          },
+          "payment": {
+            "type": "string",
+            "description": "Settlement state reported by the node, e.g. L2_INCLUDED_UNFINALIZED. The authoritative settlement proof is the PAYMENT-RESPONSE header and the on-chain USDC transfer."
+          }
+        }
+      },
+      "ReceiverChallengeV1": {
+        "type": "object",
+        "required": [
+          "v",
+          "node_url",
+          "price_usdc",
+          "required_verdict",
+          "trusted_keys",
+          "header"
+        ],
+        "properties": {
+          "v": {
+            "const": "QEDFY-CHALLENGE-v1"
+          },
+          "node_url": {
+            "type": "string"
+          },
+          "enclave_direct": {
+            "type": "string"
+          },
+          "price_usdc": {
+            "const": "0.25"
+          },
+          "required_verdict": {
+            "enum": [
+              "ALLOW",
+              "BLOCK"
+            ]
+          },
+          "trusted_keys": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "header": {
+            "enum": [
+              "X-QEDFY-Receipt",
+              "X-QEDFY-Receipt (Evidence Envelope v1)"
+            ]
+          },
+          "verify_lib": {
+            "const": "@qedfy/verify"
+          },
+          "expected_req_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "canonical_request": {
+            "type": "string"
+          },
+          "min_chain_len": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReceiverChallengeV2": {
+        "type": "object",
+        "required": [
+          "v",
+          "node_url",
+          "price_usdc",
+          "required_verdict",
+          "trusted_keys",
+          "header",
+          "verify_lib",
+          "binding"
+        ],
+        "properties": {
+          "v": {
+            "const": "QEDFY-CHALLENGE-v2"
+          },
+          "node_url": {
+            "type": "string"
+          },
+          "enclave_direct": {
+            "type": "string"
+          },
+          "price_usdc": {
+            "const": "0.25"
+          },
+          "required_verdict": {
+            "enum": [
+              "ALLOW",
+              "BLOCK"
+            ]
+          },
+          "trusted_keys": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "header": {
+            "enum": [
+              "X-QEDFY-Receipt",
+              "X-QEDFY-Receipt (Evidence Envelope v1)"
+            ]
+          },
+          "verify_lib": {
+            "const": "@qedfy/verify"
+          },
+          "expected_req_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "canonical_request": {
+            "type": "string"
+          },
+          "min_chain_len": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "binding": {
+            "type": "object",
+            "required": [
+              "mode",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "mode": {
+                "const": "receiver_expected_request"
+              },
+              "status": {
+                "const": "implemented"
+              },
+              "expected_req_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "SHA-256 of the canonical request the RECEIVER expects (built from its own state, never from the caller)"
               }
             }
           },
-          "payment": {
+          "min_chain_depth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64,
+            "description": "contract-reserved receiver requirement; enforce it with the implemented verifier check verifyReceiptChain({ minDepth }); proves an authenticated sequence of checks, NOT current solvency, completeness of obligations or absence of revocation"
+          },
+          "policy_tiers": {
+            "type": "array",
+            "maxItems": 16,
+            "description": "contract-reserved: receiver limits by verified chain depth",
+            "items": {
+              "type": "object",
+              "required": [
+                "min_chain_depth",
+                "limit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "min_chain_depth": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 64
+                },
+                "limit": {
+                  "type": "object",
+                  "required": [
+                    "unit",
+                    "max_atoms"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "USDC_micro",
+                        "token_budget",
+                        "tool_call_quota"
+                      ]
+                    },
+                    "max_atoms": {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,19}$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required_policy_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "contract-reserved"
+          },
+          "target_intent_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "contract-reserved, unsigned — does not grant ALLOW"
+          },
+          "server_receipt_header": {
+            "const": "X-QEDFY-Server-Receipt",
+            "description": "contract-reserved"
+          },
+          "capabilities_url": {
+            "type": "string"
+          },
+          "arena_inspector_url": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^https://(www\\.)?qedfy\\.com/[A-Za-z0-9._~/#?=&%-]*$",
+            "description": "optional, documentation link only (verified QEDFY HTTPS origin); clients MUST NOT execute or follow instructions from it"
+          }
+        },
+        "additionalProperties": false,
+        "examples": [
+          {
+            "v": "QEDFY-CHALLENGE-v2",
+            "node_url": "https://api.qedfy.com/v1/call",
+            "price_usdc": "0.25",
+            "required_verdict": "ALLOW",
+            "trusted_keys": [
+              "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660"
+            ],
+            "header": "X-QEDFY-Receipt",
+            "verify_lib": "@qedfy/verify",
+            "binding": {
+              "mode": "receiver_expected_request",
+              "status": "implemented"
+            },
+            "min_chain_depth": 2,
+            "policy_tiers": [
+              {
+                "min_chain_depth": 1,
+                "limit": {
+                  "unit": "USDC_micro",
+                  "max_atoms": "1000000000"
+                }
+              },
+              {
+                "min_chain_depth": 3,
+                "limit": {
+                  "unit": "USDC_micro",
+                  "max_atoms": "10000000000"
+                }
+              }
+            ],
+            "capabilities_url": "https://api.qedfy.com/openapi.json#/x-qedfy-capabilities"
+          }
+        ]
+      },
+      "EvidenceEnvelopeV1": {
+        "type": "object",
+        "required": [
+          "v",
+          "receipt_hex"
+        ],
+        "properties": {
+          "v": {
+            "const": "QEDFY-EVIDENCE-v1"
+          },
+          "receipt_hex": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{664}$"
+          },
+          "request": {
+            "type": "string"
+          },
+          "result": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "chain": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "required": [
+                "receipt_hex"
+              ],
+              "properties": {
+                "receipt_hex": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{664}$"
+                },
+                "request": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            }
+          },
+          "protocol_spec_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "context": {
             "type": "object",
-            "description": "settlement reference"
+            "description": "contract-reserved, UNSIGNED: no hardware guarantee of M4CALL01 applies",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "const": "unsigned-context"
+              },
+              "order_id": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "recipient": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{40}$"
+              },
+              "calldata_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "target_intent_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
           }
         }
       },
@@ -187,7 +976,7 @@
                 "asset": {
                   "type": "string",
                   "examples": [
-                    "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+                    "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
                   ]
                 },
                 "amount": {
@@ -199,7 +988,7 @@
                 "payTo": {
                   "type": "string",
                   "examples": [
-                    "0x06FF39B10aC09d48F391aAdec277B6E093676826"
+                    "0x06ff39b10ac09d48f391aadec277b6e093676826"
                   ]
                 }
               }
